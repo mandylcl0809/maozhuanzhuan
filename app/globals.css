@@ -322,6 +322,11 @@ select:focus, .field input:focus, .field textarea:focus { border-color: var(--pr
 .user-result.sel { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
 .user-dist { margin-left: auto; color: var(--muted); font-size: 12px; }
 .sold-dialog-actions { display: flex; gap: 9px; justify-content: flex-end; margin-top: 14px; }
+.sold-review { margin-top: 14px; padding: 14px; }
+.review-toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; margin-bottom: 10px; }
+.review-toggle input { accent-color: var(--primary); width: 16px; height: 16px; cursor: pointer; }
+.sold-review textarea { margin-bottom: 0; }
 
 /* ---------- Footer ---------- */
 .site-footer { border-top: 1px solid var(--border); margin-top: 50px; padding: 26px 20px;

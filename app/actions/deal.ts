@@ -26,8 +26,12 @@ export async function searchUsers(keyword: string): Promise<{ ok: boolean; users
   return { ok: true, users: (data || []) as UserHit[] }
 }
 
-// 標記刊登為已成交，可選綁定买家（buyerId）
-export async function markSold(listingId: string, buyerId?: string | null): Promise<DealResult> {
+// 標記刊登為已成交，可選綁定买家（buyerId），並可同時由卖家評價买家（一次過完成）
+export async function markSold(
+  listingId: string,
+  buyerId?: string | null,
+  review?: { rating: number; comment: string } | null
+): Promise<DealResult> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { ok: false, error: '請先登入' }
@@ -42,6 +46,17 @@ export async function markSold(listingId: string, buyerId?: string | null): Prom
     buyer = buyerId
   }
 
+  // 先驗證評價輸入，避免成交咗但評價資料出錯
+  let rating: number | null = null
+  let comment: string | null = null
+  if (review) {
+    const r = Math.round(Number(review.rating))
+    if (!Number.isInteger(r) || r < 1 || r > 5)
+      return { ok: false, error: '評分要喺 1 至 5 星之間' }
+    rating = r
+    comment = (review.comment || '').trim().slice(0, 300) || null
+  }
+
   const { data, error } = await supabase
     .from('listings')
     .update({ status: 'sold', buyer_id: buyer })
@@ -54,12 +69,36 @@ export async function markSold(listingId: string, buyerId?: string | null): Prom
   if (error) return { ok: false, error: error.message }
   if (!data) return { ok: false, error: '刊登唔存在、唔係你嘅，或者已經處理過' }
 
+  // 成交成功後，同一按下寫入「卖家 → 买家」評價
+  let reviewNote = ''
+  if (review && buyer && rating !== null) {
+    const { error: revErr } = await supabase
+      .from('reviews')
+      .insert({
+        listing_id: listingId,
+        reviewer_id: user.id,
+        reviewee_id: buyer,
+        rating,
+        comment,
+        direction: 'seller_to_buyer',
+      })
+    if (revErr) {
+      reviewNote = revErr.code === '23505'
+        ? '（你已經評價過呢位买家）'
+        : '（評價提交失敗，可稍後喺物品詳情頁再評）'
+    } else {
+      reviewNote = '，並已同時評價买家'
+    }
+  }
+
   revalidatePath('/')
   revalidatePath('/mine')
   revalidatePath(`/listings/${listingId}`)
   return {
     ok: true,
-    message: buyer ? '已標記成交並綁定买家，雙方現在可以互相評價' : '已標記為成交，物品已由列表移除'
+    message: buyer
+      ? `已標記成交並綁定买家，雙方現在可以互相評價${reviewNote}`
+      : '已標記為成交，物品已由列表移除'
   }
 }
 

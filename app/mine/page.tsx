@@ -38,6 +38,14 @@ export default async function MinePage() {
   const buyerIds = listings.map((l) => l.buyer_id).filter((id): id is string => !!id)
   const buyerMap = await getSellers([...new Set(buyerIds)])
 
+  // 我已經評價過邊件交易（卖家 → 买家）
+  const ids = listings.map((l) => l.id)
+  const { data: myReviews } = ids.length
+    ? await supabase.from("reviews").select("listing_id")
+        .eq("reviewer_id", user.id).eq("direction", "seller_to_buyer").in("listing_id", ids)
+    : { data: [] }
+  const reviewedIds = new Set((myReviews || []).map((r) => r.listing_id as string))
+
   return (
     <div className="container" style={{ paddingTop: 30, paddingBottom: 60 }}>
       <section className="hero" style={{ paddingTop: 0 }}>
@@ -86,7 +94,7 @@ export default async function MinePage() {
                     <div className="mine-hint">
                       ✅ 已完成交易
                       {l.buyer_id
-                        ? ` · 🛒 买家：${buyerMap.get(l.buyer_id)?.display_name || '平台用戶'} · 雙方可以互相評價`
+                        ? ` · 🛒 买家：${buyerMap.get(l.buyer_id)?.display_name || '平台用戶'} · ${reviewedIds.has(l.id) ? '✅ 你已評價买家，等對方評價你' : '你可以評價买家'}`
                         : ' · 未綁定买家（只有买家可單向評價）'}
                     </div>
                   )}
