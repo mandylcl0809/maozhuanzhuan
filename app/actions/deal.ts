@@ -4,17 +4,47 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 
 export type DealResult = { ok: boolean; error?: string; message?: string }
+export type UserHit = { id: string; display_name: string; district: string | null }
 
-// 標記刊登為已成交（只限卖家本人，RLS + 显式 double check）
-export async function markSold(listingId: string): Promise<DealResult> {
+// 搜尋平台用戶（畀卖家揀买家）。按 display_name 模糊比對，排除自己。
+export async function searchUsers(keyword: string): Promise<{ ok: boolean; users?: UserHit[]; error?: string }> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { ok: false, error: '請先登入' }
 
-  // 只改自己的刊登；status 必須係 active
+  const kw = (keyword || '').trim().replace(/[%,()]/g, ' ')
+  if (kw.length < 1) return { ok: true, users: [] }
+
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, display_name, district')
+    .ilike('display_name', `%${kw}%`)
+    .neq('id', user.id)
+    .limit(10)
+
+  if (error) return { ok: false, error: error.message }
+  return { ok: true, users: (data || []) as UserHit[] }
+}
+
+// 標記刊登為已成交，可選綁定买家（buyerId）
+export async function markSold(listingId: string, buyerId?: string | null): Promise<DealResult> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { ok: false, error: '請先登入' }
+
+  // buyerId 如提供，必須係另一個真實用戶
+  let buyer: string | null = null
+  if (buyerId) {
+    if (buyerId === user.id) return { ok: false, error: '买家唔可以係自己' }
+    const { data: p } = await supabase
+      .from('profiles').select('id').eq('id', buyerId).maybeSingle()
+    if (!p) return { ok: false, error: '搵唔到該买家，請重新搜尋' }
+    buyer = buyerId
+  }
+
   const { data, error } = await supabase
     .from('listings')
-    .update({ status: 'sold' })
+    .update({ status: 'sold', buyer_id: buyer })
     .eq('id', listingId)
     .eq('seller_id', user.id)
     .eq('status', 'active')
@@ -27,14 +57,18 @@ export async function markSold(listingId: string): Promise<DealResult> {
   revalidatePath('/')
   revalidatePath('/mine')
   revalidatePath(`/listings/${listingId}`)
-  return { ok: true, message: '已標記為成交，物品已由列表移除' }
+  return {
+    ok: true,
+    message: buyer ? '已標記成交並綁定买家，雙方現在可以互相評價' : '已標記為成交，物品已由列表移除'
+  }
 }
 
-// 評價卖家：买家喺已售刊登畀 1-5 星 + 留言
+// 評價交易對手：dir 決定係买家評卖家，定係卖家評买家
 export async function createReview(input: {
   listingId: string
   rating: number
   comment: string
+  direction: 'buyer_to_seller' | 'seller_to_buyer'
 }): Promise<DealResult> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -45,30 +79,43 @@ export async function createReview(input: {
     return { ok: false, error: '評分要喺 1 至 5 星之間' }
   const comment = (input.comment || '').trim().slice(0, 300)
 
-  // 查出刊登：必須已售，且卖家唔係自己
   const { data: listing, error: lerr } = await supabase
     .from('listings')
-    .select('seller_id, status')
+    .select('seller_id, buyer_id, status')
     .eq('id', input.listingId)
     .single()
   if (lerr || !listing) return { ok: false, error: '搵唔到呢件物品' }
   if (listing.status !== 'sold') return { ok: false, error: '要成交後先可以評價' }
-  if (listing.seller_id === user.id) return { ok: false, error: '唔可以評價自己嘅刊登' }
 
-  // 插入評價：RLS 確保 reviewer_id = auth.uid()；DB unique 防止重複
+  // 驗證身份 + 決定被評價者
+  let reviewee: string
+  if (input.direction === 'buyer_to_seller') {
+    // 买家評卖家：登入者必須係綁定买家，卖家係被評者
+    if (!listing.buyer_id) return { ok: false, error: '呢件交易未綁定买家，不能用此方式評價' }
+    if (user.id !== listing.buyer_id) return { ok: false, error: '只有已綁定嘅买家先可以評價卖家' }
+    reviewee = listing.seller_id
+  } else if (input.direction === 'seller_to_buyer') {
+    // 卖家評买家：登入者必須係卖家，且已綁定买家
+    if (user.id !== listing.seller_id) return { ok: false, error: '只有卖家可以評價买家' }
+    if (!listing.buyer_id) return { ok: false, error: '未綁定买家，請先喺我的刊登補上买家' }
+    reviewee = listing.buyer_id
+  } else {
+    return { ok: false, error: '評價類型不正確' }
+  }
+
   const { error } = await supabase
     .from('reviews')
     .insert({
       listing_id: input.listingId,
       reviewer_id: user.id,
-      reviewee_id: listing.seller_id,
+      reviewee_id: reviewee,
       rating,
       comment: comment || null,
+      direction: input.direction,
     })
 
   if (error) {
-    // 23505 = unique 衝突（同一人同一刊登已評過）
-    if (error.code === '23505') return { ok: false, error: '你已經評價過呢件物品' }
+    if (error.code === '23505') return { ok: false, error: '你已經評價過呢件交易' }
     return { ok: false, error: error.message }
   }
 

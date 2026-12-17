@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getSellers } from "@/lib/supabase/server";
 import MarkSoldButton from "@/components/MarkSoldButton";
 import type { Listing } from "@/lib/types";
 import { fmtPrice, fmtDate, CONDITION_LABEL, PET_LABEL } from "@/lib/types";
@@ -35,6 +35,8 @@ export default async function MinePage() {
   const listings: Listing[] = data || []
   const activeCount = listings.filter((l) => l.status === "active").length
   const soldCount = listings.filter((l) => l.status === "sold").length
+  const buyerIds = listings.map((l) => l.buyer_id).filter((id): id is string => !!id)
+  const buyerMap = await getSellers([...new Set(buyerIds)])
 
   return (
     <div className="container" style={{ paddingTop: 30, paddingBottom: 60 }}>
@@ -81,7 +83,12 @@ export default async function MinePage() {
                   </div>
                   {l.status === 'active' && <MarkSoldButton listingId={l.id} />}
                   {l.status === 'sold' && (
-                    <div className="mine-hint">✅ 已完成交易 · 可喺買家評價中睇到信譽</div>
+                    <div className="mine-hint">
+                      ✅ 已完成交易
+                      {l.buyer_id
+                        ? ` · 🛒 买家：${buyerMap.get(l.buyer_id)?.display_name || '平台用戶'} · 雙方可以互相評價`
+                        : ' · 未綁定买家（只有买家可單向評價）'}
+                    </div>
                   )}
                 </div>
               </div>

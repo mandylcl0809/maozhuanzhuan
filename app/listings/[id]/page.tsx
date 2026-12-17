@@ -12,8 +12,10 @@ export const dynamic = 'force-dynamic'
 type Review = {
   id: string
   reviewer_id: string
+  reviewee_id: string
   rating: number
   comment: string | null
+  direction: string
   created_at: string
 }
 
@@ -46,17 +48,23 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
   const seller = sellerMap.get(listing.seller_id)
   const images = listing.images || []
 
-  // 目前用戶 + 是否已評價過呢件
+  // 目前用戶身份 + 評價状態
   const { data: { user } } = await supabase.auth.getUser()
+  const isSeller = !!user && user.id === listing.seller_id
+  const isBuyer = !!user && !!listing.buyer_id && user.id === listing.buyer_id
+
   const { data: reviewRows } = await supabase
     .from("reviews")
-    .select("id, reviewer_id, rating, comment, created_at")
+    .select("id, reviewer_id, reviewee_id, rating, comment, direction, created_at")
     .eq("listing_id", id)
     .order("created_at", { ascending: false })
   const reviews: Review[] = reviewRows || []
   const reviewerMap = await getSellers([...new Set(reviews.map((r) => r.reviewer_id))])
-  const alreadyReviewed = user ? reviews.some((r) => r.reviewer_id === user.id) : false
-  const canReview = !!user && isSold && user.id !== listing.seller_id && !alreadyReviewed
+  const alreadyReviewed = !!user && reviews.some((r) => r.reviewer_id === user.id)
+
+  // 买家可評卖家；卖家可評买家（需已綁定）
+  const canReviewAsBuyer = isBuyer && !alreadyReviewed
+  const canReviewAsSeller = isSeller && isSold && !!listing.buyer_id && !alreadyReviewed
 
   return (
     <div className="container detail">
@@ -112,29 +120,41 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
           <div className="reviews-section">
             <h3 className="reviews-title">交易評價 {reviews.length > 0 && <span>({reviews.length})</span>}</h3>
             {reviews.length === 0 ? (
-              <p className="reviews-empty">暫時未有評價。成交後買家可以喺度留低交易經驗。</p>
+              <p className="reviews-empty">暫時未有評價。成交後買賣雙方可以喺度留低交易經驗。</p>
             ) : (
               <div className="review-list">
-                {reviews.map((r) => (
-                  <div className="review-item" key={r.id}>
-                    <div className="review-head">
-                      <span className="avatar" style={{ width: 28, height: 28, fontSize: 12 }}>
-                        {(reviewerMap.get(r.reviewer_id)?.display_name || "毛")[0]}
-                      </span>
-                      <b>{reviewerMap.get(r.reviewer_id)?.display_name || "毛孩用戶"}</b>
-                      <span className="review-stars">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
-                      <span className="review-date">{fmtDate(r.created_at)}</span>
+                {reviews.map((r) => {
+                  const dirLabel = r.direction === 'seller_to_buyer' ? '卖家→买家' : '买家→卖家'
+                  return (
+                    <div className="review-item" key={r.id}>
+                      <div className="review-head">
+                        <span className="avatar" style={{ width: 28, height: 28, fontSize: 12 }}>
+                          {(reviewerMap.get(r.reviewer_id)?.display_name || "毛")[0]}
+                        </span>
+                        <b>{reviewerMap.get(r.reviewer_id)?.display_name || "毛孩用戶"}</b>
+                        <span className="review-dir">{dirLabel}</span>
+                        <span className="review-stars">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
+                        <span className="review-date">{fmtDate(r.created_at)}</span>
+                      </div>
+                      {r.comment && <p className="review-comment">{r.comment}</p>}
                     </div>
-                    {r.comment && <p className="review-comment">{r.comment}</p>}
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             )}
 
-            {canReview && <ReviewForm listingId={listing.id} />}
+            {canReviewAsBuyer && (
+              <ReviewForm listingId={listing.id} direction="buyer_to_seller" title="評價卖家 · 交易經驗如何？" />
+            )}
+            {canReviewAsSeller && (
+              <ReviewForm listingId={listing.id} direction="seller_to_buyer" title="評價买家 · 對方交收如何？" />
+            )}
             {alreadyReviewed && <div className="reviewed-hint">✓ 你已經評價過呢件交易，多謝！</div>}
+            {isSeller && isSold && !listing.buyer_id && (
+              <p className="reviews-empty">呢件交易未綁定买家，所以你（卖家）唔可以评价對方。下次標記成交時揀選买家，就可以雙向評價。</p>
+            )}
             {!user && isSold && (
-              <p className="reviews-empty"><Link href="/login" className="review-login">登入</Link> 後可以評價呢次交易。</p>
+              <p className="reviews-empty"><Link href="/login" className="review-login">登入</Link> 後，交易雙方可以評價呢次交易。</p>
             )}
           </div>
         </div>

@@ -3,8 +3,13 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { createReview } from '@/app/actions/deal'
+import type { ReviewDirection } from '@/lib/types'
 
-export default function ReviewForm({ listingId }: { listingId: string }) {
+export default function ReviewForm({ listingId, direction, title }: {
+  listingId: string
+  direction: ReviewDirection
+  title: string
+}) {
   const [rating, setRating] = useState(5)
   const [hover, setHover] = useState(0)
   const [comment, setComment] = useState('')
@@ -16,7 +21,7 @@ export default function ReviewForm({ listingId }: { listingId: string }) {
     e.preventDefault()
     setMsg(null)
     startTransition(async () => {
-      const res = await createReview({ listingId, rating, comment })
+      const res = await createReview({ listingId, rating, comment, direction })
       setMsg({ ok: res.ok, text: res.ok ? (res.message || '多謝評價') : (res.error || '失敗') })
       if (res.ok) {
         setComment('')
@@ -27,7 +32,7 @@ export default function ReviewForm({ listingId }: { listingId: string }) {
 
   return (
     <form className="review-form" onSubmit={submit}>
-      <h3>評價呢次交易</h3>
+      <h3>{title}</h3>
       <div className="star-input" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button type="button" key={n}

@@ -5,6 +5,7 @@ export type Category = '用品' | '食品' | '玩具' | '出行' | '家居'
 export type Listing = {
   id: string
   seller_id: string
+  buyer_id: string | null
   title: string
   description: string | null
   price: number
@@ -25,6 +26,8 @@ export type Seller = {
   rating_avg: number
   rating_count: number
 }
+
+export type ReviewDirection = 'buyer_to_seller' | 'seller_to_buyer'
 
 export const PET_LABEL: Record<PetType, string> = {
   dog: '狗', cat: '貓', small: '小寵'

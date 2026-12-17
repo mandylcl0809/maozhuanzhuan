@@ -256,6 +256,8 @@ select:focus, .field input:focus, .field textarea:focus { border-color: var(--pr
 .review-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
 .review-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .review-head b { font-size: 13px; }
+.review-dir { font-size: 11px; color: var(--primary-dark); background: var(--primary-soft);
+  padding: 2px 8px; border-radius: 999px; font-weight: 600; }
 .review-stars { color: #f5a623; font-size: 13px; letter-spacing: 1px; }
 .review-date { color: var(--muted); font-size: 11px; margin-left: auto; }
 .review-comment { margin: 8px 0 0; font-size: 13px; color: #4d4844; line-height: 1.65; white-space: pre-wrap; }
@@ -294,6 +296,32 @@ select:focus, .field input:focus, .field textarea:focus { border-color: var(--pr
 .mine-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
 .mine-hint { color: var(--green); font-size: 12px; margin-top: 10px; font-weight: 600; }
 @media (max-width: 560px) { .mine-thumb { width: 72px; height: 72px; font-size: 32px; } }
+
+/* ---------- Sold dialog / user picker ---------- */
+.sold-dialog { margin-top: 12px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px; box-shadow: var(--shadow-lg); }
+.sold-dialog-head { display: flex; align-items: center; justify-content: space-between; font-size: 15px; }
+.dialog-x { background: none; border: none; cursor: pointer; font-size: 15px; color: var(--muted); }
+.dialog-x:hover { color: var(--text); }
+.sold-dialog-tip { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 8px 0 12px; }
+.user-search { display: flex; gap: 8px; }
+.user-search input { flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+  font-size: 14px; background: var(--bg); outline: none; font-family: inherit; color: var(--text); }
+.user-search input:focus { border-color: var(--primary); }
+.user-chosen { margin-top: 12px; background: #eaf7ef; color: var(--green); border-radius: 10px;
+  padding: 10px 13px; font-size: 13px; }
+.user-chosen span { color: var(--muted); }
+.user-clear { float: right; background: none; border: none; color: var(--primary); cursor: pointer;
+  font-size: 12px; text-decoration: underline; }
+.user-results { margin-top: 10px; display: flex; flex-direction: column; gap: 6px;
+  max-height: 220px; overflow-y: auto; }
+.user-result { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px;
+  cursor: pointer; font-size: 13px; color: var(--text); }
+.user-result:hover { border-color: var(--primary); }
+.user-result.sel { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+.user-dist { margin-left: auto; color: var(--muted); font-size: 12px; }
+.sold-dialog-actions { display: flex; gap: 9px; justify-content: flex-end; margin-top: 14px; }
 
 /* ---------- Footer ---------- */
 .site-footer { border-top: 1px solid var(--border); margin-top: 50px; padding: 26px 20px;
