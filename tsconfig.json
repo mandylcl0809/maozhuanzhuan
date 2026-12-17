@@ -19,7 +19,7 @@
       }
     ],
     "paths": {
-      "@/*": ["lib/supabase/server.ts"]
+      "@/*": ["./*"]
     }
   },
   "include": [
