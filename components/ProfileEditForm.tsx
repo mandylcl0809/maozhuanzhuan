@@ -6,7 +6,7 @@ import { updateProfile } from '@/app/actions/profile'
 import { DISTRICTS } from '@/lib/types'
 
 export default function ProfileEditForm({ initial }: {
-  initial: { display_name: string; whatsapp: string; district: string; bio: string }
+  initial: { display_name: string; whatsapp: string; wechat_id: string; district: string; bio: string }
 }) {
   const [pending, startTransition] = useTransition()
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -19,6 +19,7 @@ export default function ProfileEditForm({ initial }: {
       const res = await updateProfile({
         display_name: String(form.get('display_name') || ''),
         whatsapp: String(form.get('whatsapp') || ''),
+        wechat_id: String(form.get('wechat_id') || ''),
         district: String(form.get('district') || ''),
         bio: String(form.get('bio') || ''),
       })
@@ -42,6 +43,11 @@ export default function ProfileEditForm({ initial }: {
             placeholder="91234567（保障私隱可留空）"
             defaultValue={initial.whatsapp} />
         </div>
+      </div>
+      <div className="field">
+        <label>WeChat ID（刊登時自動帶入；微信號唔會公開俾其他人睇）</label>
+        <input name="wechat_id" maxLength={60} placeholder="例如：pet_lover_hk"
+          defaultValue={initial.wechat_id} />
       </div>
       <div className="field-row">
         <div className="field">

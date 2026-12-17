@@ -3,7 +3,7 @@ import { createClient, getSellers } from "@/lib/supabase/server";
 import type { Listing } from "@/lib/types";
 import { PET_LABEL, CONDITION_LABEL, fmtPrice, fmtDate } from "@/lib/types";
 import Gallery from "@/components/Gallery";
-import WhatsAppButton from "@/components/WhatsAppButton";
+import ContactButtons from "@/components/ContactButtons";
 import ReportButton from "@/components/ReportButton";
 import ReviewForm from "@/components/ReviewForm";
 
@@ -107,7 +107,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
           {isSold ? (
             <div className="sold-banner">✓ 此物品已經成交，不接受洽談。</div>
           ) : (
-            <WhatsAppButton phone={listing.whatsapp} title={listing.title} />
+            <ContactButtons whatsapp={listing.whatsapp} wechatId={listing.wechat_id} title={listing.title} />
           )}
 
           <div className="safety-note">

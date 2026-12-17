@@ -11,9 +11,10 @@ import type { PetType, Condition, Category } from '@/lib/types'
 
 const MAX_IMAGES = 4
 
-export default function PostListingForm({ signedIn, defaultWhatsapp, defaultDistrict, profileId }: {
+export default function PostListingForm({ signedIn, defaultWhatsapp, defaultWechatId, defaultDistrict, profileId }: {
   signedIn: boolean
   defaultWhatsapp: string
+  defaultWechatId: string
   defaultDistrict: string
   profileId: string
 }) {
@@ -52,7 +53,13 @@ export default function PostListingForm({ signedIn, defaultWhatsapp, defaultDist
       category: String(form.get('category')) as Category,
       condition: String(form.get('condition')) as Condition,
       district: String(form.get('district')),
-      whatsapp: String(form.get('whatsapp') || '').replace(/\D/g, '')
+      whatsapp: String(form.get('whatsapp') || '').replace(/\D/g, ''),
+      wechat_id: String(form.get('wechat_id') || '').trim()
+    }
+
+    if (!payload.whatsapp && !payload.wechat_id) {
+      setMsg({ ok: false, text: '請填寫 WhatsApp 號碼或 WeChat ID（最少一個）' })
+      return
     }
 
     setBusy(true)
@@ -196,24 +203,27 @@ export default function PostListingForm({ signedIn, defaultWhatsapp, defaultDist
       </div>
 
       <div className="field">
+        <label>聯絡方式（WhatsApp 或 WeChat ID 最少填一個）</label>
         {defaultWhatsapp ? (
           <>
-            <label>WhatsApp 號碼</label>
             <div className="phone-prefill">
-              <span>📱 已自動使用預設號碼：<b>{defaultWhatsapp}</b></span>
-              <Link href={`/users/${profileId}`}>更改號碼</Link>
+              <span>📱 WhatsApp 已用預設號碼：<b>{defaultWhatsapp}</b></span>
+              <Link href={`/users/${profileId}`}>更改</Link>
             </div>
             <input type="hidden" name="whatsapp" value={defaultWhatsapp} />
           </>
         ) : (
-          <>
-            <label>WhatsApp 號碼 <span className="req">*</span>（8 位數字）</label>
-            <input name="whatsapp" type="tel" required pattern="[0-9\s]{8,11}" placeholder="91234567" />
-            <p className="field-hint">
-              到<a href={`/users/${profileId}`}>用戶資料</a>設定預設號碼，日後刊登不用再輸入。
-            </p>
-          </>
+          <input name="whatsapp" type="tel" inputMode="numeric" placeholder="91234567（8 位數字）" />
         )}
+      </div>
+
+      <div className="field">
+        <label>WeChat ID（選填，買家用微信聯絡你）</label>
+        <input name="wechat_id" maxLength={60} placeholder="例如：pet_lover_hk"
+          defaultValue={defaultWechatId} />
+        <p className="field-hint">
+          可以喺<Link href={`/users/${profileId}`}>用戶資料</Link>設定預設 WhatsApp 同 WeChat ID，日後刊登唔使再填。
+        </p>
       </div>
 
       <button type="submit" className="btn btn-lg btn-block" disabled={busy || !signedIn}>

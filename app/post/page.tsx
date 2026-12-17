@@ -7,7 +7,7 @@ export default async function PostPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   const { data: profile } = user
-    ? await supabase.from("profiles").select("whatsapp, district").eq("id", user.id).maybeSingle()
+    ? await supabase.from("profiles").select("whatsapp, wechat_id, district").eq("id", user.id).maybeSingle()
     : { data: null }
 
   return (
@@ -19,6 +19,7 @@ export default async function PostPage() {
       <PostListingForm
         signedIn={!!user}
         defaultWhatsapp={profile?.whatsapp || ""}
+        defaultWechatId={profile?.wechat_id || ""}
         defaultDistrict={profile?.district || ""}
         profileId={user?.id || ""}
       />

@@ -79,7 +79,7 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, display_name, avatar_url, whatsapp, district, bio, rating_avg, rating_count, is_verified, created_at")
+    .select("id, display_name, avatar_url, whatsapp, wechat_id, district, bio, rating_avg, rating_count, is_verified, created_at")
     .eq("id", id)
     .maybeSingle()
 
@@ -160,6 +160,9 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
             {profile.whatsapp && (
               <span className="profile-phone">預設 WhatsApp：{profile.whatsapp}</span>
             )}
+            {profile.wechat_id && (
+              <span className="profile-phone">預設 WeChat ID：{profile.wechat_id}</span>
+            )}
           </div>
         )}
       </section>
@@ -168,6 +171,7 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
         <ProfileEditForm initial={{
           display_name: profile.display_name,
           whatsapp: profile.whatsapp || "",
+          wechat_id: profile.wechat_id || "",
           district: profile.district || "",
           bio: profile.bio || "",
         }} />

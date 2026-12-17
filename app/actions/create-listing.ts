@@ -14,7 +14,8 @@ export type ListingInput = {
   condition: Condition
   district: string
   images: string[]
-  whatsapp: string
+  whatsapp: string | null
+  wechat_id: string | null
 }
 
 export type CreateResult = {
@@ -34,8 +35,14 @@ export async function createListing(input: ListingInput): Promise<CreateResult> 
   const title = (input.title || '').trim()
   if (title.length < 3 || title.length > 80)
     return { ok: false, error: '標題長度要 3–80 字' }
-  if (!/^\d{8}$/.test(input.whatsapp || ''))
+  const phone = (input.whatsapp || '').replace(/\D/g, '')
+  const wechat = (input.wechat_id || '').trim()
+  if (!phone && !wechat)
+    return { ok: false, error: '請填寫 WhatsApp 號碼或 WeChat ID（最少一個）' }
+  if (phone && !/^\d{8}$/.test(phone))
     return { ok: false, error: 'WhatsApp 號碼要 8 位純數字' }
+  if (wechat && (wechat.length < 4 || wechat.length > 60))
+    return { ok: false, error: 'WeChat ID 要 4 至 60 字' }
   if (!Number.isInteger(input.price) || input.price < 0)
     return { ok: false, error: '價格不正確' }
   if (!['dog', 'cat', 'small'].includes(input.pet_type))
@@ -59,7 +66,8 @@ export async function createListing(input: ListingInput): Promise<CreateResult> 
       condition: input.condition,
       district: input.district,
       images: input.images || [],
-      whatsapp: input.whatsapp,
+      whatsapp: phone || null,
+      wechat_id: wechat || null,
       status: pending ? 'pending' : 'active'
     })
     .select('id, status')

@@ -328,6 +328,15 @@ select:focus, .field input:focus, .field textarea:focus { border-color: var(--pr
 .review-toggle input { accent-color: var(--primary); width: 16px; height: 16px; cursor: pointer; }
 .sold-review textarea { margin-bottom: 0; }
 
+/* ---------- Contact buttons ---------- */
+.contact-buttons { display: flex; flex-direction: column; gap: 10px; }
+.wechat-contact { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.wechat-id { display: flex; flex-direction: column; min-width: 0; }
+.wechat-id span { font-size: 11px; color: var(--muted); }
+.wechat-id b { font-size: 15px; overflow-wrap: anywhere; }
+.contact-hint { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin: 0; }
+
 /* ---------- User profile ---------- */
 .avatar-link { display: inline-flex; text-decoration: none; flex-shrink: 0; }
 .avatar-link:hover .avatar { box-shadow: 0 0 0 2px var(--primary); }

@@ -14,7 +14,8 @@ export type Listing = {
   condition: Condition
   district: string
   images: string[] | null
-  whatsapp: string
+  whatsapp: string | null
+  wechat_id: string | null
   status: string
   view_count: number
   created_at: string

@@ -9,6 +9,7 @@ export type ProfileResult = { ok: boolean; error?: string; message?: string }
 export async function updateProfile(input: {
   display_name: string
   whatsapp: string
+  wechat_id: string
   district: string
   bio: string
 }): Promise<ProfileResult> {
@@ -24,12 +25,16 @@ export async function updateProfile(input: {
   if (phone && !/^\d{8}$/.test(phone))
     return { ok: false, error: 'WhatsApp 號碼要係 8 位數字' }
 
+  const wechat = (input.wechat_id || '').trim()
+  if (wechat && (wechat.length < 4 || wechat.length > 60))
+    return { ok: false, error: 'WeChat ID 要 4 至 60 字' }
+
   const district = (input.district || '').trim() || null
   const bio = (input.bio || '').trim().slice(0, 200) || null
 
   const { error } = await supabase
     .from('profiles')
-    .update({ display_name, whatsapp: phone || null, district, bio })
+    .update({ display_name, whatsapp: phone || null, wechat_id: wechat || null, district, bio })
     .eq('id', user.id)
 
   if (error) return { ok: false, error: error.message }
