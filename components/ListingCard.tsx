@@ -1,0 +1,33 @@
+import Link from "next/link";
+import type { Listing } from "@/lib/types";
+import { PET_LABEL, CONDITION_LABEL, fmtPrice, fmtDate } from "@/lib/types";
+import type { Seller } from "@/lib/types";
+
+const EMOJI: Record<string, string> = { dog: "🐶", cat: "🐱", small: "🐹" };
+
+export default function ListingCard({ listing, seller }: { listing: Listing; seller?: Seller }) {
+  const cover = listing.images?.[0];
+  return (
+    <Link href={`/listings/${listing.id}`} className="card">
+      <div className={`card-ph ${listing.pet_type}`}>
+        {cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={cover} alt={listing.title} loading="lazy" />
+        ) : (
+          <span className="ph-emoji">{EMOJI[listing.pet_type] || "🐾"}</span>
+        )}
+        <span className="cond-badge">{CONDITION_LABEL[listing.condition]}</span>
+        <span className="pet-badge">{PET_LABEL[listing.pet_type]}</span>
+      </div>
+      <div className="card-body">
+        <h3 className="card-title">{listing.title}</h3>
+        <div className="card-price">{fmtPrice(listing.price)}</div>
+        <div className="card-seller">
+          {seller?.display_name || "毛孩之家"}
+          {seller?.is_verified && <span className="verified" title="已驗證">✓</span>}
+        </div>
+        <div className="card-meta">📍 {listing.district} · {fmtDate(listing.created_at)}</div>
+      </div>
+    </Link>
+  );
+}
