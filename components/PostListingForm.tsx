@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { createListing } from '@/app/actions/create-listing'
@@ -10,7 +11,12 @@ import type { PetType, Condition, Category } from '@/lib/types'
 
 const MAX_IMAGES = 4
 
-export default function PostListingForm({ signedIn }: { signedIn: boolean }) {
+export default function PostListingForm({ signedIn, defaultWhatsapp, defaultDistrict, profileId }: {
+  signedIn: boolean
+  defaultWhatsapp: string
+  defaultDistrict: string
+  profileId: string
+}) {
   const router = useRouter()
   const [files, setFiles] = useState<File[]>([])
   const [previews, setPreviews] = useState<string[]>([])
@@ -164,7 +170,7 @@ export default function PostListingForm({ signedIn }: { signedIn: boolean }) {
       <div className="field-row">
         <div className="field">
           <label>面交地區 <span className="req">*</span></label>
-          <select name="district">
+          <select name="district" defaultValue={defaultDistrict || undefined}>
             {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
           </select>
         </div>
@@ -190,8 +196,24 @@ export default function PostListingForm({ signedIn }: { signedIn: boolean }) {
       </div>
 
       <div className="field">
-        <label>WhatsApp 號碼 <span className="req">*</span>（8 位數字）</label>
-        <input name="whatsapp" type="tel" required pattern="[0-9\s]{8,11}" placeholder="91234567" />
+        {defaultWhatsapp ? (
+          <>
+            <label>WhatsApp 號碼</label>
+            <div className="phone-prefill">
+              <span>📱 已自動使用預設號碼：<b>{defaultWhatsapp}</b></span>
+              <Link href={`/users/${profileId}`}>更改號碼</Link>
+            </div>
+            <input type="hidden" name="whatsapp" value={defaultWhatsapp} />
+          </>
+        ) : (
+          <>
+            <label>WhatsApp 號碼 <span className="req">*</span>（8 位數字）</label>
+            <input name="whatsapp" type="tel" required pattern="[0-9\s]{8,11}" placeholder="91234567" />
+            <p className="field-hint">
+              到<a href={`/users/${profileId}`}>用戶資料</a>設定預設號碼，日後刊登不用再輸入。
+            </p>
+          </>
+        )}
       </div>
 
       <button type="submit" className="btn btn-lg btn-block" disabled={busy || !signedIn}>

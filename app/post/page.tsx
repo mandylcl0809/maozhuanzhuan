@@ -6,6 +6,9 @@ export const dynamic = 'force-dynamic'
 export default async function PostPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
+  const { data: profile } = user
+    ? await supabase.from("profiles").select("whatsapp, district").eq("id", user.id).maybeSingle()
+    : { data: null }
 
   return (
     <div className="container post">
@@ -13,7 +16,12 @@ export default async function PostPage() {
       <p style={{ color: 'var(--muted)', marginTop: 0 }}>
         將閒置嘅寵物用品轉讓俾有需要嘅毛孩家庭。
       </p>
-      <PostListingForm signedIn={!!user} />
+      <PostListingForm
+        signedIn={!!user}
+        defaultWhatsapp={profile?.whatsapp || ""}
+        defaultDistrict={profile?.district || ""}
+        profileId={user?.id || ""}
+      />
     </div>
   );
 }

@@ -19,7 +19,7 @@ export default async function Header() {
           {user && <Link href="/mine">我的刊登</Link>}
         </nav>
         <div className="header-spacer" />
-        <AuthButton email={user?.email ?? null} />
+        <AuthButton email={user?.email ?? null} userId={user?.id ?? null} />
       </div>
     </header>
   );

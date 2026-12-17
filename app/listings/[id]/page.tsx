@@ -84,7 +84,9 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
           </div>
 
           <div className="seller-card">
-            <span className="avatar">{(seller?.display_name || "毛")[0]}</span>
+            <Link href={`/users/${listing.seller_id}`} className="avatar-link" title="查看卖家資料">
+              <span className="avatar">{(seller?.display_name || "毛")[0]}</span>
+            </Link>
             <div style={{ flex: 1 }}>
               <div className="seller-name">
                 {seller?.display_name || "毛孩之家"}
@@ -128,9 +130,11 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
                   return (
                     <div className="review-item" key={r.id}>
                       <div className="review-head">
-                        <span className="avatar" style={{ width: 28, height: 28, fontSize: 12 }}>
-                          {(reviewerMap.get(r.reviewer_id)?.display_name || "毛")[0]}
-                        </span>
+                        <Link href={`/users/${r.reviewer_id}`} className="avatar-link" title="查看用戶資料">
+                          <span className="avatar" style={{ width: 28, height: 28, fontSize: 12 }}>
+                            {(reviewerMap.get(r.reviewer_id)?.display_name || "毛")[0]}
+                          </span>
+                        </Link>
                         <b>{reviewerMap.get(r.reviewer_id)?.display_name || "毛孩用戶"}</b>
                         <span className="review-dir">{dirLabel}</span>
                         <span className="review-stars">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
