@@ -35,6 +35,20 @@ export default function PostListingForm({ signedIn }: { signedIn: boolean }) {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    // 關鍵：一定要喺任何 await 之前讀表單，否則 e.currentTarget 會變 null
+    const formEl = e.currentTarget
+    const form = new FormData(formEl)
+    const payload = {
+      title: String(form.get('title') || ''),
+      description: String(form.get('description') || ''),
+      price: Number(form.get('price')),
+      pet_type: String(form.get('pet_type')) as PetType,
+      category: String(form.get('category')) as Category,
+      condition: String(form.get('condition')) as Condition,
+      district: String(form.get('district')),
+      whatsapp: String(form.get('whatsapp') || '').replace(/\D/g, '')
+    }
+
     setBusy(true)
     setMsg(null)
 
@@ -46,7 +60,7 @@ export default function PostListingForm({ signedIn }: { signedIn: boolean }) {
       return
     }
 
-    // 上傳圖片到 Storage（ fronts端 client 帶 session，過到 RLS）
+    // 上傳圖片到 Storage（Frontend client 帶 session，過到 RLS）
     const uploadedPaths: string[] = []
     const urls: string[] = []
     try {
@@ -62,18 +76,7 @@ export default function PostListingForm({ signedIn }: { signedIn: boolean }) {
         urls.push(data.publicUrl)
       }
 
-      const form = new FormData(e.currentTarget)
-      const res = await createListing({
-        title: String(form.get('title') || ''),
-        description: String(form.get('description') || ''),
-        price: Number(form.get('price')),
-        pet_type: String(form.get('pet_type')) as PetType,
-        category: String(form.get('category')) as Category,
-        condition: String(form.get('condition')) as Condition,
-        district: String(form.get('district')),
-        images: urls,
-        whatsapp: String(form.get('whatsapp') || '').replace(/\D/g, '')
-      })
+      const res = await createListing({ ...payload, images: urls })
 
       if (!res.ok) {
         // 失敗：清掉已上傳嘅 orphan 圖片
@@ -83,11 +86,14 @@ export default function PostListingForm({ signedIn }: { signedIn: boolean }) {
         return
       }
 
-      setMsg({ ok: true, text: res.message || '刊登成功' })
+      const statusNote = res.status === 'pending'
+        ? '（含敏感詞，已轉待審，唔會即時出現在列表）'
+        : '（已上架，返回列表可見）'
+      setMsg({ ok: true, text: (res.message || '刊登成功') + ' ' + statusNote })
       setBusy(false)
-      ;(e.target as HTMLFormElement).reset()
+      formEl.reset()
       setTitle(''); setDesc(''); setFiles([]); setPreviews([])
-      setTimeout(() => router.push('/'), 1200)
+      setTimeout(() => router.push('/'), 3500)
     } catch (err: any) {
       if (uploadedPaths.length) await supabase.storage.from('listing-images').remove(uploadedPaths)
       setMsg({ ok: false, text: err?.message || '發生錯誤' })
