@@ -240,6 +240,61 @@ select:focus, .field input:focus, .field textarea:focus { border-color: var(--pr
 .form-msg.err { background: #fff0ed; color: #b23; }
 .warn-word { color: #c0392b; font-size: 13px; margin-top: 7px; }
 
+/* ---------- Sold / Reviews ---------- */
+.sold-tag { background: #eaf7ef; color: var(--green); }
+.sold-banner {
+  background: #eaf7ef; border: 1px solid #bfe6d0; border-radius: 12px;
+  padding: 14px 16px; color: var(--green); font-weight: 700; font-size: 14px; text-align: center;
+}
+
+.reviews-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.reviews-title { margin: 0 0 14px; font-size: 15px; }
+.reviews-title span { color: var(--muted); font-weight: 400; }
+.reviews-empty { color: var(--muted); font-size: 13px; line-height: 1.7; }
+.review-login { color: var(--primary); font-weight: 700; text-decoration: underline; }
+.review-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+.review-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.review-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.review-head b { font-size: 13px; }
+.review-stars { color: #f5a623; font-size: 13px; letter-spacing: 1px; }
+.review-date { color: var(--muted); font-size: 11px; margin-left: auto; }
+.review-comment { margin: 8px 0 0; font-size: 13px; color: #4d4844; line-height: 1.65; white-space: pre-wrap; }
+.reviewed-hint { background: #eaf7ef; color: var(--green); border-radius: 10px; padding: 11px 14px; font-size: 13px; font-weight: 600; }
+
+.review-form { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-top: 8px; }
+.review-form h3 { margin: 0 0 12px; font-size: 14px; }
+.star-input { display: flex; align-items: center; gap: 3px; margin-bottom: 12px; }
+.star-btn { background: none; border: none; cursor: pointer; font-size: 27px; line-height: 1; color: #ddd5cf; padding: 0 2px; transition: .12s; }
+.star-btn.on { color: #f5a623; }
+.star-btn:hover { transform: scale(1.12); }
+.star-label { margin-left: 10px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.review-form textarea {
+  width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
+  font-size: 14px; font-family: inherit; background: var(--surface); outline: none; resize: vertical; margin-bottom: 12px;
+}
+.review-form textarea:focus { border-color: var(--primary); }
+
+/* ---------- My listings ---------- */
+.mine-list { display: flex; flex-direction: column; gap: 12px; }
+.mine-item { display: flex; gap: 16px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px; box-shadow: var(--shadow); }
+.mine-thumb { width: 92px; height: 92px; flex-shrink: 0; border-radius: 10px; overflow: hidden;
+  background: var(--surface-2); display: grid; place-items: center; font-size: 40px; }
+.mine-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.mine-body { flex: 1; min-width: 0; }
+.mine-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mine-title { font-weight: 700; font-size: 15px; }
+.mine-title:hover { color: var(--primary); }
+.status-tag { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.status-tag.active { background: var(--primary-soft); color: var(--primary-dark); }
+.status-tag.sold { background: #eaf7ef; color: var(--green); }
+.status-tag.pending { background: #fff8e8; color: #9a7a1a; }
+.status-tag.hidden, .status-tag.removed { background: #f3f1ef; color: #8a8580; }
+.mine-price { color: var(--primary); font-weight: 800; font-size: 17px; margin-top: 4px; }
+.mine-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.mine-hint { color: var(--green); font-size: 12px; margin-top: 10px; font-weight: 600; }
+@media (max-width: 560px) { .mine-thumb { width: 72px; height: 72px; font-size: 32px; } }
+
 /* ---------- Footer ---------- */
 .site-footer { border-top: 1px solid var(--border); margin-top: 50px; padding: 26px 20px;
   text-align: center; color: var(--muted); font-size: 12.5px; background: var(--surface); }
