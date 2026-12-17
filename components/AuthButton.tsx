@@ -1,20 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 
 export default function AuthButton({ email }: { email: string | null }) {
   const [busy, setBusy] = useState(false)
-
-  async function signIn() {
-    setBusy(true)
-    const supabase = createClient()
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${location.origin}/auth/callback` }
-    })
-    if (error) { alert('登入失敗：' + error.message); setBusy(false) }
-  }
 
   async function signOut() {
     setBusy(true)
@@ -24,11 +15,7 @@ export default function AuthButton({ email }: { email: string | null }) {
   }
 
   if (!email) {
-    return (
-      <button className="btn btn-outline" onClick={signIn} disabled={busy}>
-        {busy ? '登入中…' : '登入'}
-      </button>
-    )
+    return <Link href="/login" className="btn btn-outline">登入</Link>
   }
 
   const initial = email.charAt(0).toUpperCase()
