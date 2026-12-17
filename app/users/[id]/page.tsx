@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient, getSellers } from "@/lib/supabase/server";
 import { fmtDate } from "@/lib/types";
 import ProfileEditForm from "@/components/ProfileEditForm";
+import AvatarImage from "@/components/AvatarImage";
 
 export const dynamic = 'force-dynamic'
 
@@ -51,12 +52,12 @@ function ReviewBlock({ title, subtitle, reviews, titleMap, reviewerMap }: {
           {reviews.map((r) => (
             <div className="review-item" key={r.id}>
               <div className="review-head">
-                <Link href={`/users/${r.reviewer_id}`} className="avatar-link" title="查看評價者資料">
-                  <span className="avatar" style={{ width: 28, height: 28, fontSize: 12 }}>
-                    {(reviewerMap.get(r.reviewer_id)?.display_name || "毛")[0]}
-                  </span>
+                <AvatarImage src={reviewerMap.get(r.reviewer_id)?.avatar_url}
+                  name={reviewerMap.get(r.reviewer_id)?.display_name || "平台用戶"}
+                  className="avatar" style={{ width: 28, height: 28, fontSize: 12 }} />
+                <Link href={`/users/${r.reviewer_id}`}>
+                  <b>{reviewerMap.get(r.reviewer_id)?.display_name || "平台用戶"}</b>
                 </Link>
-                <b>{reviewerMap.get(r.reviewer_id)?.display_name || "平台用戶"}</b>
                 <span className="review-stars">{"★".repeat(r.rating)}</span>
                 <span className="review-date">{fmtDate(r.created_at)}</span>
               </div>
@@ -130,14 +131,7 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
       <div className="crumb"><Link href="/">瀏覽</Link> / 用戶資料</div>
 
       <section className="profile-hero">
-        <span className="avatar profile-avatar">
-          {profile.avatar_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={profile.avatar_url} alt={profile.display_name} />
-          ) : (
-            (profile.display_name || "毛")[0]
-          )}
-        </span>
+        <AvatarImage src={profile.avatar_url} name={profile.display_name} className="avatar profile-avatar" />
         <div className="profile-main">
           <h1>
             {profile.display_name}
@@ -172,6 +166,7 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
           display_name: profile.display_name,
           whatsapp: profile.whatsapp || "",
           wechat_id: profile.wechat_id || "",
+          avatar_url: profile.avatar_url || null,
           district: profile.district || "",
           bio: profile.bio || "",
         }} />

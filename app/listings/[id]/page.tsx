@@ -4,6 +4,7 @@ import type { Listing } from "@/lib/types";
 import { PET_LABEL, CONDITION_LABEL, fmtPrice, fmtDate } from "@/lib/types";
 import Gallery from "@/components/Gallery";
 import ContactButtons from "@/components/ContactButtons";
+import AvatarImage from "@/components/AvatarImage";
 import ReportButton from "@/components/ReportButton";
 import ReviewForm from "@/components/ReviewForm";
 
@@ -84,13 +85,13 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
           </div>
 
           <div className="seller-card">
-            <Link href={`/users/${listing.seller_id}`} className="avatar-link" title="查看卖家資料">
-              <span className="avatar">{(seller?.display_name || "毛")[0]}</span>
-            </Link>
+            <AvatarImage src={seller?.avatar_url} name={seller?.display_name || "毛"}
+              className="avatar" />
             <div style={{ flex: 1 }}>
               <div className="seller-name">
                 {seller?.display_name || "毛孩之家"}
                 {seller?.is_verified && <span className="verified" title="已驗證"> ✓ 已驗證</span>}
+                <Link href={`/users/${listing.seller_id}`} className="seller-name-link">資料</Link>
               </div>
               <div className="seller-sub">
                 <span className="stars">★</span> {seller?.rating_avg?.toFixed(1) || "新用戶"}
@@ -130,12 +131,12 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
                   return (
                     <div className="review-item" key={r.id}>
                       <div className="review-head">
-                        <Link href={`/users/${r.reviewer_id}`} className="avatar-link" title="查看用戶資料">
-                          <span className="avatar" style={{ width: 28, height: 28, fontSize: 12 }}>
-                            {(reviewerMap.get(r.reviewer_id)?.display_name || "毛")[0]}
-                          </span>
+                        <AvatarImage src={reviewerMap.get(r.reviewer_id)?.avatar_url}
+                          name={reviewerMap.get(r.reviewer_id)?.display_name || "毛孩用戶"}
+                          className="avatar" style={{ width: 28, height: 28, fontSize: 12 }} />
+                        <Link href={`/users/${r.reviewer_id}`}>
+                          <b>{reviewerMap.get(r.reviewer_id)?.display_name || "毛孩用戶"}</b>
                         </Link>
-                        <b>{reviewerMap.get(r.reviewer_id)?.display_name || "毛孩用戶"}</b>
                         <span className="review-dir">{dirLabel}</span>
                         <span className="review-stars">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
                         <span className="review-date">{fmtDate(r.created_at)}</span>

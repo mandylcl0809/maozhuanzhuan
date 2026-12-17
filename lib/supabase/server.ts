@@ -29,11 +29,11 @@ export async function createClient() {
 
 // 由資料取得 seller 公開資料（RLS 已授權 anon select profiles）
 export async function getSellers(ids: string[]) {
-  if (ids.length === 0) return new Map<string, { display_name: string; is_verified: boolean; rating_avg: number; rating_count: number }>()
+  if (ids.length === 0) return new Map<string, { display_name: string; avatar_url: string | null; is_verified: boolean; rating_avg: number; rating_count: number }>()
   const supabase = await createClient()
   const { data } = await supabase
     .from('profiles')
-    .select('id, display_name, is_verified, rating_avg, rating_count')
+    .select('id, display_name, avatar_url, is_verified, rating_avg, rating_count')
     .in('id', ids)
   return new Map((data || []).map((p) => [p.id, p]))
 }

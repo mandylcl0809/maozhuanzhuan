@@ -12,6 +12,7 @@ export async function updateProfile(input: {
   wechat_id: string
   district: string
   bio: string
+  avatar_url?: string | null
 }): Promise<ProfileResult> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -29,12 +30,17 @@ export async function updateProfile(input: {
   if (wechat && (wechat.length < 4 || wechat.length > 60))
     return { ok: false, error: 'WeChat ID 要 4 至 60 字' }
 
+  const avatar = (input.avatar_url || '').trim()
+  if (avatar && !/^https?:\/\//.test(avatar))
+    return { ok: false, error: '頭像網址不正確' }
+
   const district = (input.district || '').trim() || null
   const bio = (input.bio || '').trim().slice(0, 200) || null
 
   const { error } = await supabase
     .from('profiles')
-    .update({ display_name, whatsapp: phone || null, wechat_id: wechat || null, district, bio })
+    .update({ display_name, whatsapp: phone || null, wechat_id: wechat || null,
+      district, bio, avatar_url: avatar || null })
     .eq('id', user.id)
 
   if (error) return { ok: false, error: error.message }

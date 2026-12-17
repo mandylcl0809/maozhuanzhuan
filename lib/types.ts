@@ -23,6 +23,7 @@ export type Listing = {
 
 export type Seller = {
   display_name: string
+  avatar_url: string | null
   is_verified: boolean
   rating_avg: number
   rating_count: number

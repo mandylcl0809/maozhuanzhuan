@@ -2,15 +2,49 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
 import { updateProfile } from '@/app/actions/profile'
 import { DISTRICTS } from '@/lib/types'
 
 export default function ProfileEditForm({ initial }: {
-  initial: { display_name: string; whatsapp: string; wechat_id: string; district: string; bio: string }
+  initial: { display_name: string; whatsapp: string; wechat_id: string; district: string; bio: string; avatar_url: string | null }
 }) {
   const [pending, startTransition] = useTransition()
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [avatarUrl, setAvatarUrl] = useState(initial.avatar_url || '')
+  const [uploading, setUploading] = useState(false)
   const router = useRouter()
+
+  async function onAvatar(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setMsg({ ok: false, text: '請選擇圖片檔' })
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setMsg({ ok: false, text: '頭像不可超過 5MB' })
+      return
+    }
+    setUploading(true)
+    setMsg(null)
+    try {
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('請先登入')
+      const safe = file.name.replace(/[^\w.\-]/g, '_')
+      const path = `${user.id}/avatar-${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${safe}`
+      const { error } = await supabase.storage.from('listing-images').upload(path, file, { upsert: false })
+      if (error) throw error
+      const { data } = supabase.storage.from('listing-images').getPublicUrl(path)
+      setAvatarUrl(data.publicUrl)
+    } catch (err: any) {
+      setMsg({ ok: false, text: err?.message || '頭像上傳失敗' })
+    } finally {
+      setUploading(false)
+      e.target.value = ''
+    }
+  }
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -22,6 +56,7 @@ export default function ProfileEditForm({ initial }: {
         wechat_id: String(form.get('wechat_id') || ''),
         district: String(form.get('district') || ''),
         bio: String(form.get('bio') || ''),
+        avatar_url: String(form.get('avatar_url') || ''),
       })
       setMsg({ ok: res.ok, text: res.ok ? (res.message || '已更新') : (res.error || '失敗') })
       if (res.ok) router.refresh()
@@ -31,6 +66,27 @@ export default function ProfileEditForm({ initial }: {
   return (
     <form className="profile-edit" onSubmit={submit}>
       <h3>✏️ 編輯我嘅資料</h3>
+
+      <div className="field avatar-edit">
+        <label>頭像（上傳後按頭像可開大圖、可縮放）</label>
+        <div className="avatar-edit-row">
+          {avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={avatarUrl} alt="頭像預覽" className="avatar avatar-preview" />
+          ) : (
+            <span className="avatar avatar-preview">{(initial.display_name || '毛')[0]}</span>
+          )}
+          <label className="btn btn-outline avatar-upload-btn">
+            {uploading ? '上傳中…' : '選擇相片'}
+            <input type="file" accept="image/*" hidden onChange={onAvatar} disabled={uploading} />
+          </label>
+          {avatarUrl && (
+            <button type="button" className="btn btn-outline" onClick={() => setAvatarUrl('')}>移除</button>
+          )}
+        </div>
+        <input type="hidden" name="avatar_url" value={avatarUrl} />
+      </div>
+
       <div className="field-row">
         <div className="field">
           <label>顯示名稱</label>
@@ -63,7 +119,7 @@ export default function ProfileEditForm({ initial }: {
             defaultValue={initial.bio} />
         </div>
       </div>
-      <button type="submit" className="btn" disabled={pending}>
+      <button type="submit" className="btn" disabled={pending || uploading}>
         {pending ? '儲存中…' : '儲存資料'}
       </button>
       {msg && <div className={`form-msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 10, marginBottom: 0 }}>{msg.text}</div>}

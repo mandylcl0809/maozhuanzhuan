@@ -5,6 +5,9 @@ import AuthButton from "./AuthButton";
 export default async function Header() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  const { data: profile } = user
+    ? await supabase.from('profiles').select('avatar_url').eq('id', user.id).maybeSingle()
+    : { data: null };
 
   return (
     <header className="site-header">
@@ -19,7 +22,7 @@ export default async function Header() {
           {user && <Link href="/mine">我的刊登</Link>}
         </nav>
         <div className="header-spacer" />
-        <AuthButton email={user?.email ?? null} userId={user?.id ?? null} />
+        <AuthButton email={user?.email ?? null} userId={user?.id ?? null} avatarUrl={profile?.avatar_url ?? null} />
       </div>
     </header>
   );

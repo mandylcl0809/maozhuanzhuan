@@ -3,8 +3,13 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import AvatarImage from './AvatarImage'
 
-export default function AuthButton({ email, userId }: { email: string | null; userId: string | null }) {
+export default function AuthButton({ email, userId, avatarUrl }: {
+  email: string | null
+  userId: string | null
+  avatarUrl: string | null
+}) {
   const [busy, setBusy] = useState(false)
 
   async function signOut() {
@@ -19,11 +24,20 @@ export default function AuthButton({ email, userId }: { email: string | null; us
   }
 
   const initial = email.charAt(0).toUpperCase()
+  const profileHref = userId ? `/users/${userId}` : '/mine'
+
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <Link href={userId ? `/users/${userId}` : "/mine"} className="avatar-link" title="我的用戶資料">
-        <span className="avatar">{initial}</span>
-      </Link>
+      {avatarUrl ? (
+        <>
+          <AvatarImage src={avatarUrl} name={email} className="avatar" />
+          <Link href={profileHref} className="header-profile-link">我的資料</Link>
+        </>
+      ) : (
+        <Link href={profileHref} className="avatar-link" title="我的用戶資料">
+          <span className="avatar">{initial}</span>
+        </Link>
+      )}
       <button className="btn btn-outline" onClick={signOut} disabled={busy} style={{ padding: '8px 13px' }}>
         登出
       </button>
