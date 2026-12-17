@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
+import PwaRegister from "@/components/PwaRegister";
 
 export const metadata: Metadata = {
   title: "毛轉轉 — 香港寵物二手市集",
   description: "香港寵物用品二手買賣平台。轉讓閒置用品，給毛孩一個更好的家。",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "毛轉轉", statusBarStyle: "default" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="zh-HK">
       <body className="min-h-full flex flex-col">
+        <PwaRegister />
         <Header />
         <main style={{ flex: 1 }}>{children}</main>
         <footer className="site-footer">
