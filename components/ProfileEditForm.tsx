@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { updateProfile } from '@/app/actions/profile'
 import { DISTRICTS } from '@/lib/types'
+import AvatarCropper from './AvatarCropper'
 
 export default function ProfileEditForm({ initial }: {
   initial: { display_name: string; whatsapp: string; wechat_id: string; district: string; bio: string; avatar_url: string | null }
@@ -13,10 +14,12 @@ export default function ProfileEditForm({ initial }: {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [avatarUrl, setAvatarUrl] = useState(initial.avatar_url || '')
   const [uploading, setUploading] = useState(false)
+  const [pendingFile, setPendingFile] = useState<File | null>(null)
   const router = useRouter()
 
-  async function onAvatar(e: React.ChangeEvent<HTMLInputElement>) {
+  function onAvatar(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
+    e.target.value = ''
     if (!file) return
     if (!file.type.startsWith('image/')) {
       setMsg({ ok: false, text: '請選擇圖片檔' })
@@ -26,15 +29,20 @@ export default function ProfileEditForm({ initial }: {
       setMsg({ ok: false, text: '頭像不可超過 5MB' })
       return
     }
+    setMsg(null)
+    setPendingFile(file)   // 先入裁剪介面，確認後先上傳
+  }
+
+  async function onCropped(cropped: File) {
+    setPendingFile(null)
     setUploading(true)
     setMsg(null)
     try {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error('請先登入')
-      const safe = file.name.replace(/[^\w.\-]/g, '_')
-      const path = `${user.id}/avatar-${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${safe}`
-      const { error } = await supabase.storage.from('listing-images').upload(path, file, { upsert: false })
+      const path = `${user.id}/avatar-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.jpg`
+      const { error } = await supabase.storage.from('listing-images').upload(path, cropped, { upsert: false })
       if (error) throw error
       const { data } = supabase.storage.from('listing-images').getPublicUrl(path)
       setAvatarUrl(data.publicUrl)
@@ -42,7 +50,6 @@ export default function ProfileEditForm({ initial }: {
       setMsg({ ok: false, text: err?.message || '頭像上傳失敗' })
     } finally {
       setUploading(false)
-      e.target.value = ''
     }
   }
 
@@ -68,7 +75,7 @@ export default function ProfileEditForm({ initial }: {
       <h3>✏️ 編輯我嘅資料</h3>
 
       <div className="field avatar-edit">
-        <label>頭像（上傳後按頭像可開大圖、可縮放）</label>
+        <label>頭像（選擇相片後可直接縮放、拖動裁剪）</label>
         <div className="avatar-edit-row">
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -123,6 +130,12 @@ export default function ProfileEditForm({ initial }: {
         {pending ? '儲存中…' : '儲存資料'}
       </button>
       {msg && <div className={`form-msg ${msg.ok ? 'ok' : 'err'}`} style={{ marginTop: 10, marginBottom: 0 }}>{msg.text}</div>}
+
+      {pendingFile && (
+        <AvatarCropper file={pendingFile}
+          onCancel={() => setPendingFile(null)}
+          onDone={onCropped} />
+      )}
     </form>
   )
 }

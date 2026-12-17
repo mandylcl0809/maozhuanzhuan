@@ -409,6 +409,28 @@ select:focus, .field input:focus, .field textarea:focus { border-color: var(--pr
 .avatar-preview img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .avatar-upload-btn { cursor: pointer; font-size: 13px; padding: 8px 13px; }
 
+/* ---------- Avatar cropper ---------- */
+.cropper-mask { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,.72);
+  display: grid; place-items: center; padding: 16px; }
+.cropper { width: min(380px, 100%); background: var(--surface); border-radius: 18px;
+  padding: 18px; box-shadow: var(--shadow-lg); }
+.cropper-head { display: flex; align-items: center; justify-content: space-between; font-size: 15px; }
+.cropper-tip { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 8px 0 14px; }
+.cropper-stage-wrap { position: relative; width: 300px; height: 300px; max-width: 100%;
+  margin: 0 auto; aspect-ratio: 1/1; }
+.cropper-stage { position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+  background: var(--surface-2); touch-action: none; cursor: grab; }
+.cropper-stage:active { cursor: grabbing; }
+.cropper-stage img { position: absolute; left: 50%; top: 50%; max-width: none;
+  transform-origin: center center; user-select: none; -webkit-user-drag: none; }
+.cropper-ring { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  border: 2px solid rgba(255,255,255,.95); box-shadow: 0 0 0 1px var(--primary); }
+.cropper-controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 16px; }
+.cropper-controls button { min-width: 38px; height: 34px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); border-radius: 9px; cursor: pointer; font-size: 14px; }
+.cropper-controls span { min-width: 52px; text-align: center; font-size: 12px; color: var(--muted); font-weight: 700; }
+.cropper-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 16px; }
+
 /* ---------- Footer ---------- */
 .site-footer { border-top: 1px solid var(--border); margin-top: 50px; padding: 26px 20px;
   text-align: center; color: var(--muted); font-size: 12.5px; background: var(--surface); }
