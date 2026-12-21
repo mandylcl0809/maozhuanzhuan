@@ -132,14 +132,26 @@ img { max-width: 100%; display: block; }
 .so-form { margin: 18px 0 8px; }
 .so-list { display: flex; flex-direction: column; margin-top: 10px; }
 .so-item {
-  display: flex; align-items: center; gap: 13px; width: 100%; text-align: left;
-  padding: 14px 4px; border: 0; border-bottom: 1px solid var(--border);
-  background: none; font-family: inherit; font-size: 15px; color: var(--text); cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--border);
 }
-.so-item:hover { color: var(--primary); }
-.so-item-icon { color: var(--muted); font-size: 16px; }
-.so-item-text { flex: 1; }
+.so-item-main {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 13px;
+  text-align: left; padding: 14px 4px; border: 0; background: none;
+  font-family: inherit; font-size: 15px; color: var(--text); cursor: pointer;
+}
+.so-item-main:hover { color: var(--primary); }
+.so-item-icon { color: var(--muted); font-size: 16px; flex: none; }
+.so-item-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .so-item-arrow { color: var(--muted); font-size: 22px; line-height: 1; }
+.so-fav {
+  flex: none; border: 1px solid var(--border); border-radius: 9px;
+  background: var(--surface); color: var(--muted); cursor: pointer;
+  font-family: inherit; font-size: 12px; font-weight: 700;
+  padding: 6px 10px; white-space: nowrap;
+}
+.so-fav:hover { border-color: var(--primary); color: var(--primary); }
+.so-fav.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
 .so-empty { text-align: center; padding: 70px 20px; color: var(--muted); }
 .so-empty p { margin: 8px 0 0; }
 .so-hint { font-size: 12.5px; }

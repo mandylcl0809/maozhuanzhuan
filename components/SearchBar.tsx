@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const KEY = "mzz_recent_searches";
+const FAV_KEY = "mzz_favorite_searches";
 const MAX = 8;
 
 export default function SearchBar({ action, defaultValue = "" }: {
@@ -13,6 +14,7 @@ export default function SearchBar({ action, defaultValue = "" }: {
   const router = useRouter();
   const [q, setQ] = useState(defaultValue);
   const [recent, setRecent] = useState<string[]>([]);
+  const [favs, setFavs] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
 
   useEffect(() => { setQ(defaultValue); }, [defaultValue]);
@@ -21,6 +23,8 @@ export default function SearchBar({ action, defaultValue = "" }: {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) setRecent(JSON.parse(raw));
+      const favRaw = localStorage.getItem(FAV_KEY);
+      if (favRaw) setFavs(JSON.parse(favRaw));
     } catch {}
   }, []);
 
@@ -34,10 +38,20 @@ export default function SearchBar({ action, defaultValue = "" }: {
     router.push(`${action}?q=${encodeURIComponent(kw)}`);
   }
 
+  function toggleFav(term: string) {
+    const next = favs.includes(term)
+      ? favs.filter((x) => x !== term)
+      : [term, ...favs];
+    setFavs(next);
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(next)); } catch {}
+  }
+
   function clearRecent() {
     setRecent([]);
     try { localStorage.removeItem(KEY); } catch {}
   }
+
+  const ordered = [...favs, ...recent.filter((t) => !favs.includes(t))];
 
   return (
     <>
@@ -71,7 +85,7 @@ export default function SearchBar({ action, defaultValue = "" }: {
               </div>
             </form>
 
-            {recent.length === 0 ? (
+            {ordered.length === 0 ? (
               <div className="so-empty">
                 <div className="empty-emoji">🔍</div>
                 <p>暫時冇搜尋記錄</p>
@@ -79,13 +93,25 @@ export default function SearchBar({ action, defaultValue = "" }: {
               </div>
             ) : (
               <div className="so-list">
-                {recent.map((term) => (
-                  <button key={term} className="so-item" onClick={() => runSearch(term)}>
-                    <span className="so-item-icon">🕘</span>
-                    <span className="so-item-text">{term}</span>
-                    <span className="so-item-arrow">›</span>
-                  </button>
-                ))}
+                {ordered.map((term) => {
+                  const isFav = favs.includes(term);
+                  return (
+                    <div className="so-item" key={term}>
+                      <button className="so-item-main" onClick={() => runSearch(term)}>
+                        <span className="so-item-icon">{isFav ? "⭐" : "🕘"}</span>
+                        <span className="so-item-text">{term}</span>
+                        <span className="so-item-arrow">›</span>
+                      </button>
+                      <button
+                        className={`so-fav ${isFav ? "on" : ""}`}
+                        onClick={() => toggleFav(term)}
+                        aria-label={isFav ? "取消常用" : "設為常用"}
+                      >
+                        {isFav ? "★ 常用" : "☆ 常用"}
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
