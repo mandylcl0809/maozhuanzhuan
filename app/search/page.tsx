@@ -75,13 +75,9 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
         <form className="filter-form" action="/search" method="get">
           <input type="hidden" name="pet" value={sp.pet || ""} />
           <div className="search-box">
-            <span className="search-icon">🔍</span>
+            <button type="submit" className="search-icon" aria-label="搜尋">🔍</button>
             <input name="q" defaultValue={sp.q || ""} placeholder="搜尋物品，例如：狗籠、貓抓板" />
           </div>
-          <select name="cat" defaultValue={sp.cat || ""} aria-label="分類">
-            <option value="">所有分類</option>
-            {["用品", "食品", "玩具", "出行", "家居"].map((c) => <option key={c}>{c}</option>)}
-          </select>
           <select name="dist" defaultValue={sp.dist || ""} aria-label="地區">
             <option value="">全港</option>
             {DISTRICTS.map((d) => <option key={d}>{d}</option>)}

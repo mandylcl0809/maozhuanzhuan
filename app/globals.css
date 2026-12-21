@@ -100,7 +100,10 @@ img { max-width: 100%; display: block; }
   border-radius: 10px; font-size: 14px; background: var(--bg); outline: none;
 }
 .search-box input:focus { border-color: var(--primary); background: #fff; }
-.search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); background: none; border: 0; padding: 5px 6px; cursor: pointer;
+  font-size: 15px; line-height: 1; border-radius: 8px; }
+.search-icon:hover { color: var(--primary); background: var(--primary-soft); }
 select, .field input, .field textarea {
   padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
   font-size: 14px; background: var(--bg); outline: none; font-family: inherit; color: var(--text);

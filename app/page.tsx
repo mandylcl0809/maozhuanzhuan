@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { createClient, getSellers } from "@/lib/supabase/server";
 import ListingCard from "@/components/ListingCard";
 import { DISTRICTS, PET_LABEL, CONDITION_LABEL } from "@/lib/types";
@@ -64,7 +63,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
             <h1>給閒置用品，找個新主人 🐾</h1>
             <p>香港寵物二手市集 · 面交為主 · 只做用品，不做活體</p>
           </div>
-          <Link href="/post" className="btn btn-lg">＋ 刊登物品</Link>
         </div>
       </section>
 
@@ -80,13 +78,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         <form className="filter-form" action="/" method="get">
           <input type="hidden" name="pet" value={sp.pet || ""} />
           <div className="search-box">
-            <span className="search-icon">🔍</span>
+            <button type="submit" className="search-icon" aria-label="搜尋">🔍</button>
             <input name="q" defaultValue={sp.q || ""} placeholder="搜尋物品，例如：狗籠、貓抓板" />
           </div>
-          <select name="cat" defaultValue={sp.cat || ""} aria-label="分類">
-            <option value="">所有分類</option>
-            {["用品", "食品", "玩具", "出行", "家居"].map((c) => <option key={c}>{c}</option>)}
-          </select>
           <select name="dist" defaultValue={sp.dist || ""} aria-label="地區">
             <option value="">全港</option>
             {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
@@ -120,8 +114,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       ) : listings.length === 0 ? (
         <div className="empty">
           <div className="empty-emoji">🐾</div>
-          <p>暂时冇符合嘅物品。試下清除篩選，或者做第一個刊登！</p>
-          <Link href="/post" className="btn" style={{ marginTop: 14 }}>刊登物品</Link>
+          <p>暂时冇符合嘅物品。試下清除篩選，或者去「查找」睇下其他好物。</p>
         </div>
       ) : (
         <div className="grid">
