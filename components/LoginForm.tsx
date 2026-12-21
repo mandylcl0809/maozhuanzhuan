@@ -136,7 +136,7 @@ export default function LoginForm() {
             {googleBusy ? '連接中…' : '🔵 用 Google 登入'}
           </button>
           <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 10, marginBottom: 0 }}>
-            Google 登入需管理員先在 Supabase 啟用 Provider。未啟用前請用上面的電郵登入。
+            用 Google 帳號一鍵登入，唔使等電郵，亦唔受電郵每小時限額影響。
           </p>
         </>
       )}
