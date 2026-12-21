@@ -102,8 +102,45 @@ img { max-width: 100%; display: block; }
 .search-box input:focus { border-color: var(--primary); background: #fff; }
 .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
   color: var(--muted); background: none; border: 0; padding: 5px 6px; cursor: pointer;
-  font-size: 15px; line-height: 1; border-radius: 8px; }
+  font-size: 15px; line-height: 1; border-radius: 8px; z-index: 2; }
 .search-icon:hover { color: var(--primary); background: var(--primary-soft); }
+
+/* 精簡搜尋列：放大鏡 + 更多 */
+.search-row { display: flex; gap: 9px; align-items: stretch; }
+.search-row-form { flex: 1; min-width: 0; display: flex; }
+.search-row-form .search-box { flex: 1; }
+.search-more {
+  flex: none; padding: 0 20px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text); font-weight: 700; font-size: 14px;
+  font-family: inherit; cursor: pointer; white-space: nowrap;
+}
+.search-more:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+/* 全頁最近搜尋 */
+.search-overlay {
+  position: fixed; inset: 0; z-index: 200; overflow-y: auto;
+  background: var(--bg); padding-top: env(safe-area-inset-top, 0px);
+}
+.search-overlay-inner { max-width: 620px; margin: 0 auto; min-height: 100%; padding: 0 20px calc(40px + env(safe-area-inset-bottom, 0px)); }
+.so-head { display: flex; align-items: center; gap: 12px; padding: 16px 0 14px; border-bottom: 1px solid var(--border); }
+.so-head h2 { flex: 1; margin: 0; font-size: 18px; text-align: center; }
+.so-back, .so-clear { border: 0; background: none; font-family: inherit; cursor: pointer;
+  font-size: 14px; color: var(--primary); font-weight: 700; padding: 6px 4px; }
+.so-back { font-size: 22px; line-height: 1; }
+.so-form { margin: 18px 0 8px; }
+.so-list { display: flex; flex-direction: column; margin-top: 10px; }
+.so-item {
+  display: flex; align-items: center; gap: 13px; width: 100%; text-align: left;
+  padding: 14px 4px; border: 0; border-bottom: 1px solid var(--border);
+  background: none; font-family: inherit; font-size: 15px; color: var(--text); cursor: pointer;
+}
+.so-item:hover { color: var(--primary); }
+.so-item-icon { color: var(--muted); font-size: 16px; }
+.so-item-text { flex: 1; }
+.so-item-arrow { color: var(--muted); font-size: 22px; line-height: 1; }
+.so-empty { text-align: center; padding: 70px 20px; color: var(--muted); }
+.so-empty p { margin: 8px 0 0; }
+.so-hint { font-size: 12.5px; }
 select, .field input, .field textarea {
   padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
   font-size: 14px; background: var(--bg); outline: none; font-family: inherit; color: var(--text);

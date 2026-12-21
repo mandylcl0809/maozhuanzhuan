@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { createClient, getSellers } from "@/lib/supabase/server";
 import ListingCard from "@/components/ListingCard";
-import { DISTRICTS, PET_LABEL } from "@/lib/types";
+import SearchBar from "@/components/SearchBar";
 import type { Listing, PetType, Condition } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +33,9 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
     query = query.eq("pet_type", sp.pet as PetType);
   if (sp.cat && ["用品", "食品", "玩具", "出行", "家居"].includes(sp.cat))
     query = query.eq("category", sp.cat);
-  if (sp.dist && DISTRICTS.includes(sp.dist))
+  if (sp.dist && ["中西區", "灣仔區", "東區", "南區", "油尖旺區", "深水埗區",
+    "九龍城區", "黃大仙區", "觀塘區", "葵青區", "荃灣區", "屯門區",
+    "元朗區", "北區", "大埔區", "沙田區", "西貢區", "離島區"].includes(sp.dist))
     query = query.eq("district", sp.dist);
   if (sp.cond && ["new", "like_new", "good"].includes(sp.cond))
     query = query.eq("condition", sp.cond as Condition);
@@ -60,46 +61,14 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
     <div className="container">
       <section className="search-hero">
         <h1>查找好物 🔍</h1>
-        <p>搜尋寵物用品 · 按毛孩、分類、地區快速篩選</p>
+        <p>搜尋寵物用品 · 按關鍵字快速搵好物</p>
       </section>
 
       <div className="filters">
-        <div className="chips">
-          <a href={buildUrl(sp, { pet: undefined, page: undefined })}
-            className={`chip ${!sp.pet ? "active" : ""}`}>全部毛孩</a>
-          {(["dog", "cat", "small"] as const).map((p) => (
-            <a key={p} href={buildUrl(sp, { pet: p, page: undefined })}
-              className={`chip ${sp.pet === p ? "active" : ""}`}>{PET_LABEL[p]}</a>
-          ))}
-        </div>
-        <form className="filter-form" action="/search" method="get">
-          <input type="hidden" name="pet" value={sp.pet || ""} />
-          <div className="search-box">
-            <button type="submit" className="search-icon" aria-label="搜尋">🔍</button>
-            <input name="q" defaultValue={sp.q || ""} placeholder="搜尋物品，例如：狗籠、貓抓板" />
-          </div>
-          <select name="dist" defaultValue={sp.dist || ""} aria-label="地區">
-            <option value="">全港</option>
-            {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
-          </select>
-          <select name="cond" defaultValue={sp.cond || ""} aria-label="狀況">
-            <option value="">任何狀況</option>
-            <option value="new">全新</option>
-            <option value="like_new">九成新</option>
-            <option value="good">二手良好</option>
-          </select>
-          <select name="sort" defaultValue={sp.sort || ""} aria-label="排序">
-            <option value="">最新刊登</option>
-            <option value="price_asc">價格由低至高</option>
-            <option value="price_desc">價格由高至低</option>
-          </select>
-          <button type="submit" className="btn">搜尋</button>
-        </form>
+        <SearchBar action="/search" defaultValue={sp.q || ""} />
         <div className="filter-foot">
-          <span className="result-count">共 {total} 件物品</span>
-          {(sp.q || sp.cat || sp.dist || sp.cond || sp.pet) && (
-            <a href="/search" className="btn btn-outline" style={{ padding: "7px 13px" }}>清除篩選</a>
-          )}
+          <span className="result-count">{sp.q ? `「${sp.q}」的搜尋結果 · ` : ""}共 {total} 件物品</span>
+          {sp.q && <a href="/search" className="btn btn-outline" style={{ padding: "7px 13px" }}>清除搜尋</a>}
         </div>
       </div>
 
@@ -111,8 +80,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
       ) : listings.length === 0 ? (
         <div className="empty">
           <div className="empty-emoji">🐾</div>
-          <p>這些條件暫時冇物品。試下清除篩選，或者去刊登 page。</p>
-          <Link href="/post" className="btn" style={{ marginTop: 14 }}>刊登物品</Link>
+          <p>{sp.q ? `搵唔到「${sp.q}」相關物品，試下其他關鍵字。` : "暂时冇物品，試下搜尋其他關鍵字。"}</p>
         </div>
       ) : (
         <div className="grid">
