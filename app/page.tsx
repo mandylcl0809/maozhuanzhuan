@@ -59,15 +59,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
 
   return (
     <div className="container">
-      <section className="hero">
-        <div className="hero-row">
-          <div>
-            <p>香港寵物二手市集 · 面交為主 · 只做用品，不做活體</p>
-          </div>
-        </div>
-      </section>
-
-      <div className="search-area">
+      <div className="search-area home-search">
         <SearchBar action="/" defaultValue={sp.q || ""} />
       </div>
 
