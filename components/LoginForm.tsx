@@ -58,7 +58,7 @@ export default function LoginForm() {
     if (error) {
       if (isRateLimit(error.message)) {
         setMsgKind('info')
-        setMsg('短時間內寄咗太多登入電郵，Supabase 免費版每小時有上限（約 2 封）。請等約 1 小時再試，或者直接開啟之前收到嘅登入連結（1 小時內有效）。')
+        setMsg('短時間內登入的人太多，Supabase 內建電郵每小時全站只寄到 2 封，額數已用完。請等約 1 小時再試，或者直接開啟之前收到嘅登入連結（1 小時內有效）。')
         startCooldown()
       } else {
         setMsg('寄送失敗：' + error.message)
