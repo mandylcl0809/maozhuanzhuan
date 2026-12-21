@@ -14,7 +14,10 @@ export default async function Header() {
       <div className="header-inner">
         <Link href="/" className="logo">
           <span className="logo-mark">🐾</span>
-          <span>毛<em>轉轉</em></span>
+          <span className="logo-text">
+            <span className="logo-title">毛<em>轉轉</em></span>
+            <span className="logo-subtitle">給閒置用品，找新主人 🐾🐾</span>
+          </span>
         </Link>
         <nav className="nav-links">
           <Link href="/">瀏覽</Link>
