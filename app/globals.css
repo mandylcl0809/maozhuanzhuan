@@ -293,6 +293,7 @@ select:focus, .field input:focus, .field textarea:focus { border-color: var(--pr
 .form-msg { padding: 12px 15px; border-radius: 10px; font-size: 14px; font-weight: 600; margin-bottom: 16px; }
 .form-msg.ok { background: #eaf7ef; color: var(--green); }
 .form-msg.err { background: #fff0ed; color: #b23; }
+.form-msg.info { background: #fff6e5; color: #8a5a00; line-height: 1.6; }
 .warn-word { color: #c0392b; font-size: 13px; margin-top: 7px; }
 
 /* ---------- Sold / Reviews ---------- */
