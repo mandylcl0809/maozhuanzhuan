@@ -435,3 +435,81 @@ select:focus, .field input:focus, .field textarea:focus { border-color: var(--pr
 .site-footer { border-top: 1px solid var(--border); margin-top: 50px; padding: 26px 20px;
   text-align: center; color: var(--muted); font-size: 12.5px; background: var(--surface); }
 .site-footer .foot-note { max-width: 720px; margin: 8px auto 0; line-height: 1.7; }
+
+/* ---------- Bottom tab bar (app) ---------- */
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+  display: flex; align-items: stretch;
+  background: rgba(255, 255, 255, .97);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -3px 18px rgba(120, 70, 40, .08);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.bottom-nav-item {
+  flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; padding: 8px 2px 7px;
+  color: #807a74; font-size: 11px; font-weight: 600;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.bottom-nav-item .bn-icon {
+  position: relative; width: 26px; height: 26px; display: grid; place-items: center;
+}
+.bottom-nav-item .bn-icon svg { width: 24px; height: 24px; display: block; }
+.bottom-nav-item .bn-label { line-height: 1.1; white-space: nowrap; }
+.bottom-nav-item.active { color: var(--primary); }
+.bottom-nav-item.active .bn-icon svg { stroke-width: 2.3; }
+.bottom-nav-item.sell .bn-icon {
+  background: var(--primary); border-radius: 50%;
+  width: 42px; height: 42px; margin-top: -16px;
+  box-shadow: 0 4px 14px rgba(241, 107, 75, .4);
+  border: 3px solid #fff;
+}
+.bottom-nav-item.sell .bn-icon svg { width: 22px; height: 22px; stroke: #fff; }
+.bottom-nav-item.sell.active .bn-icon { background: var(--primary-dark); }
+.bn-badge {
+  position: absolute; top: -4px; right: -8px;
+  min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 8px; background: #e0352b; color: #fff;
+  font-size: 10px; font-weight: 800; line-height: 16px; text-align: center;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* 保留底部留白，避免內容被功能列遮住 */
+.app-shell main { padding-bottom: 74px; }
+
+/* 桌面版：隱藏底部功能列，保留頁尾 */
+@media (min-width: 768px) {
+  .bottom-nav { display: none; }
+  .app-shell main { padding-bottom: 0; }
+}
+
+/* 手機 app 版：隱藏頁尾，避免與功能列重複 */
+@media (max-width: 767px) {
+  .app-shell .site-footer { display: none; }
+}
+
+/* ---------- Search page ---------- */
+.search-hero, .page-head { padding: 26px 0 8px; }
+.search-hero h1, .page-head h1 { margin: 0 0 6px; font-size: 25px; letter-spacing: -.5px; }
+.search-hero p, .page-head p { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* ---------- Notifications ---------- */
+.notice-list { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+.notice-item {
+  display: flex; align-items: center; gap: 13px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 16px; box-shadow: var(--shadow);
+}
+.notice-item:hover { border-color: var(--primary); }
+.notice-icon {
+  flex: none; width: 44px; height: 44px; border-radius: 12px;
+  background: var(--primary-soft); display: grid; place-items: center; font-size: 22px;
+}
+.notice-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.notice-body b { font-size: 14.5px; }
+.notice-detail { font-size: 12.5px; color: var(--muted); overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.notice-date { font-size: 11.5px; color: #b0a9a2; }
+.notice-arrow { color: var(--muted); font-size: 24px; line-height: 1; }
