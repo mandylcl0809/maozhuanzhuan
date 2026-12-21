@@ -18,11 +18,15 @@ export default async function Header() {
         </Link>
         <nav className="nav-links">
           <Link href="/">瀏覽</Link>
+          <Link href="/search">查找</Link>
           <Link href="/post">刊登</Link>
+          {user && <Link href="/notifications">通知</Link>}
           {user && <Link href="/mine">我的刊登</Link>}
         </nav>
         <div className="header-spacer" />
-        <AuthButton email={user?.email ?? null} userId={user?.id ?? null} avatarUrl={profile?.avatar_url ?? null} />
+        <div className="header-auth">
+          <AuthButton email={user?.email ?? null} userId={user?.id ?? null} avatarUrl={profile?.avatar_url ?? null} />
+        </div>
       </div>
     </header>
   );

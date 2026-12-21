@@ -39,6 +39,7 @@ img { max-width: 100%; display: block; }
   background: rgba(255, 249, 245, .92);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 .header-inner {
   max-width: 1120px; margin: 0 auto; padding: 12px 20px;
@@ -477,7 +478,7 @@ select:focus, .field input:focus, .field textarea:focus { border-color: var(--pr
 }
 
 /* 保留底部留白，避免內容被功能列遮住 */
-.app-shell main { padding-bottom: 74px; }
+.app-shell main { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
 
 /* 桌面版：隱藏底部功能列，保留頁尾 */
 @media (min-width: 768px) {
@@ -485,9 +486,12 @@ select:focus, .field input:focus, .field textarea:focus { border-color: var(--pr
   .app-shell main { padding-bottom: 0; }
 }
 
-/* 手機 app 版：隱藏頁尾，避免與功能列重複 */
+/* 手機 app 版：頂部只留 Logo，導航交畀底部功能列 */
 @media (max-width: 767px) {
   .app-shell .site-footer { display: none; }
+  .header-inner .nav-links,
+  .header-inner .header-auth { display: none; }
+  .header-inner { padding-left: 16px; padding-right: 16px; }
 }
 
 /* ---------- Search page ---------- */

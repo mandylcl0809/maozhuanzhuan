@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
@@ -10,6 +10,13 @@ export const metadata: Metadata = {
   description: "香港寵物用品二手買賣平台。轉讓閒置用品，給毛孩一個更好的家。",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "毛轉轉", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#fff9f5",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

@@ -3,6 +3,7 @@ import { createClient, getSellers } from "@/lib/supabase/server";
 import { fmtDate } from "@/lib/types";
 import ProfileEditForm from "@/components/ProfileEditForm";
 import AvatarImage from "@/components/AvatarImage";
+import SignOutButton from "@/components/SignOutButton";
 
 export const dynamic = 'force-dynamic'
 
@@ -157,6 +158,7 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
             {profile.wechat_id && (
               <span className="profile-phone">預設 WeChat ID：{profile.wechat_id}</span>
             )}
+            <SignOutButton />
           </div>
         )}
       </section>
