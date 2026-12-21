@@ -68,12 +68,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         </div>
       </section>
 
-      <div className="filters">
+      <div className="search-area">
         <SearchBar action="/" defaultValue={sp.q || ""} />
-        <div className="filter-foot">
-          <span className="result-count">{sp.q ? `「${sp.q}」的搜尋結果 · ` : ""}共 {total} 件物品</span>
-          {sp.q && <a href="/" className="btn btn-outline" style={{ padding: '7px 13px' }}>清除搜尋</a>}
-        </div>
       </div>
 
       {error ? (

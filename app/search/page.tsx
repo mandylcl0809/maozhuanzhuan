@@ -64,12 +64,8 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
         <p>搜尋寵物用品 · 按關鍵字快速搵好物</p>
       </section>
 
-      <div className="filters">
+      <div className="search-area">
         <SearchBar action="/search" defaultValue={sp.q || ""} />
-        <div className="filter-foot">
-          <span className="result-count">{sp.q ? `「${sp.q}」的搜尋結果 · ` : ""}共 {total} 件物品</span>
-          {sp.q && <a href="/search" className="btn btn-outline" style={{ padding: "7px 13px" }}>清除搜尋</a>}
-        </div>
       </div>
 
       {error ? (

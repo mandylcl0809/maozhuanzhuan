@@ -94,6 +94,8 @@ img { max-width: 100%; display: block; }
   box-shadow: var(--shadow); margin-bottom: 22px;
 }
 .filter-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+/* 搜尋區：唔用卡片包住 */
+.search-area { margin-bottom: 22px; }
 .search-box { flex: 1; min-width: 220px; position: relative; }
 .search-box input {
   width: 100%; padding: 11px 14px 11px 40px; border: 1px solid var(--border);
