@@ -48,6 +48,10 @@ export default function LoginForm() {
             我哋已經寄咗登入連結到 <b>{email}</b>。<br />
             開啟連結就會自動登入（連結 1 小時內有效）。
           </p>
+          <p style={{ fontSize: 13, color: 'var(--muted)' }}>
+            用 App 收郵件的話，直接撳連結就會自動返入 App 登入。<br />
+            如果彈去咗瀏覽器，請用「分享／開啟方式 → 毛轉轉」開啟連結。
+          </p>
           <p style={{ fontSize: 13, color: 'var(--muted)' }}>收唔到？檢查吓垃圾郵件，或者重新輸入一次。</p>
           <button className="btn btn-outline" onClick={() => setSent(false)} style={{ marginTop: 8 }}>用另一個電郵</button>
         </div>

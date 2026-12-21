@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.maozhuanzhuan.app",
+      "sha256_cert_fingerprints": [
+        "C7:FB:AA:7A:33:3E:C5:BE:2A:B0:BF:C2:E2:A3:C2:71:63:C7:22:7D:7B:39:69:69:B5:8D:D3:1A:D9:AC:FD:53"
+      ]
+    }
+  }
+]
