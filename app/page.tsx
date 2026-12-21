@@ -62,7 +62,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       <section className="hero">
         <div className="hero-row">
           <div>
-            <h1>給閒置用品，找新主人 🐾🐾</h1>
             <p>香港寵物二手市集 · 面交為主 · 只做用品，不做活體</p>
           </div>
         </div>
