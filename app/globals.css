@@ -439,6 +439,12 @@ select:focus, .field input:focus, .field textarea:focus { border-color: var(--pr
 .field-hint a { color: var(--primary); font-weight: 700; }
 @media (max-width: 640px) { .profile-hero { flex-direction: column; } .profile-side { align-items: flex-start; } }
 
+/* ---------- Set password ---------- */
+.set-password-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 22px 24px; margin-bottom: 18px; }
+.set-password-card h3 { margin: 0 0 6px; font-size: 16px; }
+.set-password-card .btn { margin-top: 4px; }
+
 /* ---------- Photo viewer / avatars ---------- */
 .gallery-open { position: relative; width: 100%; height: 100%; border: none; padding: 0;
   background: none; cursor: zoom-in; display: block; }

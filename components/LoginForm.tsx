@@ -79,8 +79,12 @@ export default function LoginForm() {
     })
     setBusy(false)
     if (error) {
-      setMsg('登入失敗：' + (error.message.includes('Invalid login')
-        ? '電郵或密碼不正確。' : error.message))
+      if (error.message.includes('Invalid login')) {
+        setMsgKind('info')
+        setMsg('電郵或密碼不正確。如果呢個電郵之前係用電郵連結註冊／登入，可能未設過密碼 —— 請撳下面「用電郵連結登入」，入去後喺「我的 → 編輯資料」設定密碼，日後就可以用密碼登入。')
+      } else {
+        setMsg('登入失敗：' + error.message)
+      }
       return
     }
     setMsgKind('ok')
@@ -112,12 +116,21 @@ export default function LoginForm() {
       if (isSignupDisabled(error.message)) {
         setMsgKind('info')
         setMsg('管理員尚未喺 Supabase 開啟新用戶註冊。請到 Supabase → Authentication → Providers → Email，確認「Enable Email provider」同「Allow new users to sign up」都係 ON，再 Save。')
+      } else if (/already registered|email_exists|user already exists/i.test(error.message)) {
+        setMsgKind('info')
+        setMsg('呢個電郵已經註冊過。請改用「登入」tab，或者撳下面「用電郵連結登入」直接入去；入去後可以喺「我的 → 編輯資料」設定密碼。')
       } else if (isRateLimit(error.message)) {
         setMsgKind('info')
         setMsg('註冊人數太多，請稍後再試，或改用下方「電郵連結」方式。')
       } else {
         setMsg('註冊失敗：' + error.message)
       }
+      return
+    }
+    // Supabase 對已存在 email 會回傳 identities 為空嘅假 user（Confirm email 开启時）
+    if (data.user && Array.isArray((data.user as any).identities) && (data.user as any).identities.length === 0) {
+      setMsgKind('info')
+      setMsg('呢個電郵已經註冊過。請改用「登入」tab，或者撳下面「用電郵連結登入」直接入去；入去後可以喺「我的 → 編輯資料」設定密碼。')
       return
     }
     // 若 Supabase 已關閉 Confirm email，signUp 會直接回傳 session

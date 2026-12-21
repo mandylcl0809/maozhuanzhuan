@@ -4,6 +4,7 @@ import { fmtDate } from "@/lib/types";
 import ProfileEditForm from "@/components/ProfileEditForm";
 import AvatarImage from "@/components/AvatarImage";
 import SignOutButton from "@/components/SignOutButton";
+import SetPasswordForm from "@/components/SetPasswordForm";
 
 export const dynamic = 'force-dynamic'
 
@@ -164,14 +165,17 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
       </section>
 
       {isMe && (
-        <ProfileEditForm initial={{
-          display_name: profile.display_name,
-          whatsapp: profile.whatsapp || "",
-          wechat_id: profile.wechat_id || "",
-          avatar_url: profile.avatar_url || null,
-          district: profile.district || "",
-          bio: profile.bio || "",
-        }} />
+        <>
+          <ProfileEditForm initial={{
+            display_name: profile.display_name,
+            whatsapp: profile.whatsapp || "",
+            wechat_id: profile.wechat_id || "",
+            avatar_url: profile.avatar_url || null,
+            district: profile.district || "",
+            bio: profile.bio || "",
+          }} />
+          <SetPasswordForm />
+        </>
       )}
 
       <div className="profile-reviews">
