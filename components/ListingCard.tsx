@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Listing } from "@/lib/types";
-import { PET_LABEL, CONDITION_LABEL, fmtPrice, fmtDate } from "@/lib/types";
+import { PET_LABEL, CONDITION_LABEL, fmtPrice, fmtRelativeDate } from "@/lib/types";
 import type { Seller } from "@/lib/types";
 
 const EMOJI: Record<string, string> = { dog: "🐶", cat: "🐱", small: "🐹" };
@@ -18,6 +18,10 @@ export default function ListingCard({ listing, seller }: { listing: Listing; sel
         )}
         <span className="cond-badge">{CONDITION_LABEL[listing.condition]}</span>
         <span className="pet-badge">{PET_LABEL[listing.pet_type]}</span>
+        <div className="card-ph-foot">
+          <span className="ph-dist">📍 {listing.district}</span>
+          <span className="ph-time">{fmtRelativeDate(listing.created_at)}</span>
+        </div>
       </div>
       <div className="card-body">
         <h3 className="card-title">{listing.title}</h3>
@@ -34,7 +38,6 @@ export default function ListingCard({ listing, seller }: { listing: Listing; sel
           <span>{seller?.display_name || "毛孩之家"}</span>
           {seller?.is_verified && <span className="verified" title="已驗證">✓</span>}
         </div>
-        <div className="card-meta">📍 {listing.district} · {fmtDate(listing.created_at)}</div>
       </div>
     </Link>
   );

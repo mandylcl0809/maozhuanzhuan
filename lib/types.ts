@@ -53,3 +53,17 @@ export function fmtDate(iso: string) {
   const d = new Date(iso)
   return d.toLocaleDateString('zh-HK', { year: 'numeric', month: 'short', day: 'numeric' })
 }
+
+/** 卡片用相對時間文字（由刊登日到而家） */
+export function fmtRelativeDate(iso: string) {
+  const days = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000))
+  if (days < 7) return '7日內'
+  if (days < 14) return '1星期前'
+  if (days < 21) return '2星期前'
+  if (days < 30) return '3星期前'
+  if (days < 90) return '1個月前'
+  if (days < 180) return '3個月前'
+  if (days < 270) return '半年前'
+  if (days < 365) return '9個月前'
+  return '1年前'
+}
