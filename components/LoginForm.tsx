@@ -13,6 +13,12 @@ function isRateLimit(message: string) {
          m.includes('429') || m.includes('limit exceeded') || m.includes('安全')
 }
 
+function isSignupDisabled(message: string) {
+  const m = message.toLowerCase()
+  return (m.includes('signup') || m.includes('sign ups') || m.includes('sign-ups')) &&
+         (m.includes('disabled') || m.includes('not allowed') || m.includes('disable'))
+}
+
 type Mode = 'login' | 'register' | 'magic' | 'sent'
 
 export default function LoginForm() {
@@ -103,7 +109,10 @@ export default function LoginForm() {
     })
     setBusy(false)
     if (error) {
-      if (isRateLimit(error.message)) {
+      if (isSignupDisabled(error.message)) {
+        setMsgKind('info')
+        setMsg('管理員尚未喺 Supabase 開啟新用戶註冊。請到 Supabase → Authentication → Providers → Email，確認「Enable Email provider」同「Allow new users to sign up」都係 ON，再 Save。')
+      } else if (isRateLimit(error.message)) {
         setMsgKind('info')
         setMsg('註冊人數太多，請稍後再試，或改用下方「電郵連結」方式。')
       } else {
@@ -136,7 +145,10 @@ export default function LoginForm() {
     })
     setBusy(false)
     if (error) {
-      if (isRateLimit(error.message)) {
+      if (isSignupDisabled(error.message)) {
+        setMsgKind('info')
+        setMsg('管理員尚未喺 Supabase 開啟新用戶註冊。請到 Supabase → Authentication → Providers → Email，確認「Enable Email provider」同「Allow new users to sign up」都係 ON，再 Save。')
+      } else if (isRateLimit(error.message)) {
         setMsgKind('info')
         setMsg('短時間內登入的人太多，Supabase 內建電郵每小時全站只寄到 2 封，額數已用完。請等約 1 小時再試，或者直接開啟之前收到嘅登入連結（1 小時內有效）。')
         startCooldown()
