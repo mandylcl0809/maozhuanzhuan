@@ -23,7 +23,15 @@ export default function ListingCard({ listing, seller }: { listing: Listing; sel
         <h3 className="card-title">{listing.title}</h3>
         <div className="card-price">{fmtPrice(listing.price)}</div>
         <div className="card-seller">
-          {seller?.display_name || "毛孩之家"}
+          <span className="avatar card-avatar">
+            {seller?.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={seller.avatar_url} alt={seller?.display_name || "毛孩之家"} loading="lazy" />
+            ) : (
+              (seller?.display_name || "毛")[0]
+            )}
+          </span>
+          <span>{seller?.display_name || "毛孩之家"}</span>
           {seller?.is_verified && <span className="verified" title="已驗證">✓</span>}
         </div>
         <div className="card-meta">📍 {listing.district} · {fmtDate(listing.created_at)}</div>
