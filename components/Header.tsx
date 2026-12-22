@@ -1,13 +1,9 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth";
 import AuthButton from "./AuthButton";
 
 export default async function Header() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const { data: profile } = user
-    ? await supabase.from('profiles').select('avatar_url').eq('id', user.id).maybeSingle()
-    : { data: null };
+  const user = await getCurrentUser();
 
   return (
     <header className="site-header">
@@ -28,7 +24,7 @@ export default async function Header() {
         </nav>
         <div className="header-spacer" />
         <div className="header-auth">
-          <AuthButton email={user?.email ?? null} userId={user?.id ?? null} avatarUrl={profile?.avatar_url ?? null} />
+          <AuthButton email={user?.email ?? null} userId={user?.id ?? null} avatarUrl={user?.avatar_url ?? null} />
         </div>
       </div>
     </header>

@@ -3,7 +3,8 @@ import "./globals.css";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import PwaRegister from "@/components/PwaRegister";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth";
+import { queryOne } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "毛轉轉 — 香港寵物二手市集",
@@ -20,19 +21,17 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   // 通知紅點：近 7 日收到的評價
   let notifyCount = 0;
   if (user) {
-    const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-    const { count } = await supabase
-      .from("reviews")
-      .select("id", { count: "exact", head: true })
-      .eq("reviewee_id", user.id)
-      .gte("created_at", since);
-    notifyCount = count || 0;
+    const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 19).replace('T', ' ');
+    const row = await queryOne<{ c: number } & Record<string, unknown>>(
+      `SELECT COUNT(*) AS c FROM reviews WHERE reviewee_id = ? AND created_at >= ?`,
+      [user.id, since]
+    );
+    notifyCount = Number(row?.c) || 0;
   }
 
   return (

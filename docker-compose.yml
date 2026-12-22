@@ -1,22 +1,61 @@
 services:
-  maozhuanzhuan:
+  # MySQL 8 資料庫（資料持久化到 ./db-data）
+  db:
+    image: mysql:8.0
+    container_name: mzz-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-mzz_root_pw_change_me}
+      MYSQL_DATABASE: maozhuanzhuan
+      MYSQL_USER: ${DB_USER:-maozhuanzhuan}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-mzz_pw_change_me}
+      TZ: Asia/Hong_Kong
+    volumes:
+      - ./db-data:/var/lib/mysql
+      # 首次啟動自動建立資料表（只在資料庫為空時執行一次）
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p${DB_ROOT_PASSWORD:-mzz_root_pw_change_me} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # 毛轉轉 Next.js 應用
+  app:
     build:
       context: .
-      args:
-        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
-        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
     image: maozhuanzhuan:latest
     container_name: maozhuanzhuan
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     # 只綁本機 127.0.0.1:3000；對外存取交畀 DSM 反向代理 + 憑證處理
     ports:
       - "127.0.0.1:3000:3000"
     environment:
       - NODE_ENV=production
       - TZ=Asia/Hong_Kong
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=maozhuanzhuan
+      - DB_USER=${DB_USER:-maozhuanzhuan}
+      - DB_PASSWORD=${DB_PASSWORD:-mzz_pw_change_me}
+      - SESSION_SECRET=${SESSION_SECRET:-change-this-to-a-long-random-string-32chars}
+      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-}
+      - UPLOAD_DIR=/app/public/uploads
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-25}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-}
+    volumes:
+      # 圖片持久化：容器 /app/public/uploads 對應 NAS 上的 ./uploads
+      - ./uploads:/app/public/uploads
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
       interval: 30s
       timeout: 10s
       retries: 5
-      start_period: 40s
+      start_period: 60s

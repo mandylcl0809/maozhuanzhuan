@@ -1,14 +1,13 @@
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth";
 import PostListingForm from "@/components/PostListingForm";
 
 export const dynamic = 'force-dynamic'
 
 export default async function PostPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  const { data: profile } = user
-    ? await supabase.from("profiles").select("whatsapp, wechat_id, district").eq("id", user.id).maybeSingle()
-    : { data: null }
+  const user = await getCurrentUser()
+  const profile = user
+    ? { whatsapp: user.whatsapp, wechat_id: user.wechat_id, district: user.district }
+    : null
 
   return (
     <div className="container post">

@@ -1,7 +1,7 @@
-import { createClient, getSellers } from "@/lib/supabase/server";
 import ListingCard from "@/components/ListingCard";
 import SearchBar from "@/components/SearchBar";
-import type { Listing, PetType, Condition } from "@/lib/types";
+import { searchListings, PAGE_SIZE } from "@/lib/queries";
+import { getSellers } from "@/lib/db";
 
 export const dynamic = 'force-dynamic'
 
@@ -9,8 +9,6 @@ type SP = {
   q?: string; pet?: string; cat?: string; dist?: string;
   cond?: string; sort?: string; page?: string
 }
-
-const PAGE_SIZE = 16
 
 function buildUrl(sp: SP, patch: Partial<SP>) {
   const p = new URLSearchParams()
@@ -25,37 +23,10 @@ function buildUrl(sp: SP, patch: Partial<SP>) {
 
 export default async function Home({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams
-  const supabase = await createClient()
-
-  let query = supabase.from("listings").select("*", { count: "exact" }).eq("status", "active")
-
-  if (sp.pet && ["dog", "cat", "small"].includes(sp.pet))
-    query = query.eq("pet_type", sp.pet as PetType)
-  if (sp.cat && ["用品", "食品", "玩具", "出行", "家居"].includes(sp.cat))
-    query = query.eq("category", sp.cat)
-  if (sp.dist && ["中西區", "灣仔區", "東區", "南區", "油尖旺區", "深水埗區",
-    "九龍城區", "黃大仙區", "觀塘區", "葵青區", "荃灣區", "屯門區",
-    "元朗區", "北區", "大埔區", "沙田區", "西貢區", "離島區"].includes(sp.dist))
-    query = query.eq("district", sp.dist)
-  if (sp.cond && ["new", "like_new", "good"].includes(sp.cond))
-    query = query.eq("condition", sp.cond as Condition)
-  if (sp.q) {
-    const kw = sp.q.replace(/[%,.()]/g, " ").trim()
-    if (kw) query = query.or(`title.ilike.%${kw}%,description.ilike.%${kw}%`)
-  }
-
-  const sortCol = sp.sort === "price_asc" || sp.sort === "price_desc" ? "price" : "created_at"
-  const asc = sp.sort === "price_asc"
-  query = query.order(sortCol, { ascending: asc })
-
-  const page = Math.max(1, Number(sp.page) || 1)
-  const from = (page - 1) * PAGE_SIZE
-  const { data, count, error } = await query.range(from, from + PAGE_SIZE - 1)
-
-  const listings: Listing[] = data || []
+  const { listings, total, error } = await searchListings(sp)
   const sellers = await getSellers([...new Set(listings.map((l) => l.seller_id))])
-  const total = count || 0
   const totalPages = Math.ceil(total / PAGE_SIZE)
+  const page = Math.max(1, Number(sp.page) || 1)
 
   return (
     <div className="container">
@@ -66,7 +37,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       {error ? (
         <div className="empty">
           <div className="empty-emoji">⚠️</div>
-          <p>讀取資料失敗：{error.message}</p>
+          <p>讀取資料失敗，請稍後再試。</p>
         </div>
       ) : listings.length === 0 ? (
         <div className="empty">

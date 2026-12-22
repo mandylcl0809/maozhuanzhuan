@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { createClient, getSellers } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth";
+import { getSellers, query } from "@/lib/db";
 import MarkSoldButton from "@/components/MarkSoldButton";
 import type { Listing } from "@/lib/types";
 import { fmtPrice, fmtDate, CONDITION_LABEL, PET_LABEL } from "@/lib/types";
@@ -10,9 +11,10 @@ const STATUS_LABEL: Record<string, string> = {
   active: '上架中', sold: '已成交', pending: '待審核', hidden: '已下架', removed: '已移除'
 }
 
+type ListingRow = Omit<Listing, 'images'> & { images: string | null }
+
 export default async function MinePage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
 
   if (!user) {
     return (
@@ -26,25 +28,31 @@ export default async function MinePage() {
     )
   }
 
-  const { data, error } = await supabase
-    .from("listings")
-    .select("*")
-    .eq("seller_id", user.id)
-    .order("created_at", { ascending: false })
-
-  const listings: Listing[] = data || []
+  const rows = await query<ListingRow>(
+    `SELECT * FROM listings WHERE seller_id = ? ORDER BY created_at DESC`,
+    [user.id]
+  )
+  const listings: Listing[] = rows.map((r) => {
+    let images: string[] | null = null
+    try { const p = JSON.parse(r.images || 'null'); images = Array.isArray(p) ? p : null } catch { images = null }
+    return { ...r, images }
+  })
   const activeCount = listings.filter((l) => l.status === "active").length
   const soldCount = listings.filter((l) => l.status === "sold").length
   const buyerIds = listings.map((l) => l.buyer_id).filter((id): id is string => !!id)
   const buyerMap = await getSellers([...new Set(buyerIds)])
 
-  // 我已經評價過邊件交易（卖家 → 买家）
   const ids = listings.map((l) => l.id)
-  const { data: myReviews } = ids.length
-    ? await supabase.from("reviews").select("listing_id")
-        .eq("reviewer_id", user.id).eq("direction", "seller_to_buyer").in("listing_id", ids)
-    : { data: [] }
-  const reviewedIds = new Set((myReviews || []).map((r) => r.listing_id as string))
+  let reviewedIds = new Set<string>()
+  if (ids.length) {
+    const ph = ids.map(() => '?').join(',')
+    const myReviews = await query<{ listing_id: string } & Record<string, unknown>>(
+      `SELECT listing_id FROM reviews WHERE reviewer_id = ? AND direction = 'seller_to_buyer'
+       AND listing_id IN (${ph})`,
+      [user.id, ...ids]
+    )
+    reviewedIds = new Set(myReviews.map((r) => r.listing_id))
+  }
 
   return (
     <div className="container" style={{ paddingTop: 30, paddingBottom: 60 }}>
@@ -58,9 +66,7 @@ export default async function MinePage() {
         </div>
       </section>
 
-      {error ? (
-        <div className="empty"><div className="empty-emoji">⚠️</div><p>讀取失敗：{error.message}</p></div>
-      ) : listings.length === 0 ? (
+      {listings.length === 0 ? (
         <div className="empty">
           <div className="empty-emoji">📦</div>
           <p>你仲未刊登任何物品。</p>

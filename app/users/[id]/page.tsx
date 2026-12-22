@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { createClient, getSellers } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth";
+import { getSellers, query, queryOne } from "@/lib/db";
 import { fmtDate } from "@/lib/types";
 import ProfileEditForm from "@/components/ProfileEditForm";
 import AvatarImage from "@/components/AvatarImage";
@@ -16,6 +17,11 @@ type Review = {
   comment: string | null
   direction: string
   created_at: string
+}
+type Profile = {
+  id: string; display_name: string; avatar_url: string | null; whatsapp: string | null;
+  wechat_id: string | null; district: string | null; bio: string | null;
+  rating_avg: number | string; rating_count: number; is_verified: number; created_at: string;
 }
 
 function memberDuration(iso: string) {
@@ -77,14 +83,14 @@ function ReviewBlock({ title, subtitle, reviews, titleMap, reviewerMap }: {
 
 export default async function UserPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, display_name, avatar_url, whatsapp, wechat_id, district, bio, rating_avg, rating_count, is_verified, created_at")
-    .eq("id", id)
-    .maybeSingle()
+  const profile = await queryOne<Profile & Record<string, unknown>>(
+    `SELECT id, display_name, avatar_url, whatsapp, wechat_id, district, bio,
+            rating_avg, rating_count, is_verified, created_at
+     FROM profiles WHERE id = ? LIMIT 1`,
+    [id]
+  )
 
   if (!profile) {
     return (
@@ -100,33 +106,36 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
 
   const isMe = !!user && user.id === id
 
-  const { data: reviewRows } = await supabase
-    .from("reviews")
-    .select("id, listing_id, reviewer_id, rating, comment, direction, created_at")
-    .eq("reviewee_id", id)
-    .order("created_at", { ascending: false })
-  const reviews: Review[] = reviewRows || []
+  const reviewRows = await query<Review & Record<string, unknown>>(
+    `SELECT id, listing_id, reviewer_id, rating, comment, direction, created_at
+     FROM reviews WHERE reviewee_id = ? ORDER BY created_at DESC`,
+    [id]
+  )
+  const reviews: Review[] = reviewRows
 
   const listingIds = [...new Set(reviews.map((r) => r.listing_id))]
-  const { data: listingRows } = listingIds.length
-    ? await supabase.from("listings").select("id, title").in("id", listingIds)
-    : { data: [] }
-  const titleMap = new Map((listingRows || []).map((l) => [l.id as string, l.title as string]))
+  let titleMap = new Map<string, string>()
+  if (listingIds.length) {
+    const ph = listingIds.map(() => '?').join(',')
+    const listingRows = await query<{ id: string; title: string } & Record<string, unknown>>(
+      `SELECT id, title FROM listings WHERE id IN (${ph})`, listingIds
+    )
+    titleMap = new Map(listingRows.map((l) => [l.id, l.title]))
+  }
 
   const reviewerMap = await getSellers([...new Set(reviews.map((r) => r.reviewer_id))])
 
-  // direction 由「被評價者」角度解讀：
-  // seller_to_buyer = 呢個用戶作為買家收到、由卖家畀嘅評價
-  // buyer_to_seller = 呢個用戶作為卖家收到、由买家畀嘅評價
   const asBuyer = reviews.filter((r) => r.direction === "seller_to_buyer")
   const asSeller = reviews.filter((r) => r.direction === "buyer_to_seller")
 
-  const { count: activeListings } = await supabase
-    .from("listings").select("id", { count: "exact", head: true })
-    .eq("seller_id", id).eq("status", "active")
-  const { count: soldListings } = await supabase
-    .from("listings").select("id", { count: "exact", head: true })
-    .eq("seller_id", id).eq("status", "sold")
+  const [activeRow] = await query<{ c: number } & Record<string, unknown>>(
+    `SELECT COUNT(*) AS c FROM listings WHERE seller_id = ? AND status = 'active'`, [id]
+  )
+  const [soldRow] = await query<{ c: number } & Record<string, unknown>>(
+    `SELECT COUNT(*) AS c FROM listings WHERE seller_id = ? AND status = 'sold'`, [id]
+  )
+  const activeListings = Number(activeRow?.c) || 0
+  const soldListings = Number(soldRow?.c) || 0
 
   return (
     <div className="container" style={{ paddingTop: 30, paddingBottom: 60 }}>
@@ -137,7 +146,7 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
         <div className="profile-main">
           <h1>
             {profile.display_name}
-            {profile.is_verified && <span className="verified" title="已驗證"> ✓ 已驗證</span>}
+            {!!profile.is_verified && <span className="verified" title="已驗證"> ✓ 已驗證</span>}
           </h1>
           <div className="profile-sub">
             📍 {profile.district || "未設定地區"} · 🗓️ {fmtDate(profile.created_at)}（{memberDuration(profile.created_at)}）
@@ -146,8 +155,8 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
           <div className="profile-stats">
             <div><b>{(Number(profile.rating_avg) || 0).toFixed(1)} ★</b><span>綜合評分</span></div>
             <div><b>{profile.rating_count}</b><span>總評價數</span></div>
-            <div><b>{activeListings || 0}</b><span>上架中</span></div>
-            <div><b>{soldListings || 0}</b><span>已成交</span></div>
+            <div><b>{activeListings}</b><span>上架中</span></div>
+            <div><b>{soldListings}</b><span>已成交</span></div>
           </div>
         </div>
         {isMe && (
@@ -189,7 +198,7 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
         />
         <ReviewBlock
           title="🏷️ 作為卖家收到嘅評價"
-          subtitle="由买家喺成交後畀嘅評價"
+          subtitle="由买家畀嘅評價"
           reviews={asSeller}
           titleMap={titleMap}
           reviewerMap={reviewerMap}

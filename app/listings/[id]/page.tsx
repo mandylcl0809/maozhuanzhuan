@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { createClient, getSellers } from "@/lib/supabase/server";
+import { getListing } from "@/lib/queries";
+import { getCurrentUser } from "@/lib/auth";
+import { getSellers, query } from "@/lib/db";
 import type { Listing } from "@/lib/types";
 import { PET_LABEL, CONDITION_LABEL, fmtPrice, fmtDate } from "@/lib/types";
 import Gallery from "@/components/Gallery";
@@ -22,16 +24,9 @@ type Review = {
 
 export default async function DetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const supabase = await createClient()
+  const listing = await getListing(id)
 
-  const { data } = await supabase
-    .from("listings")
-    .select("*")
-    .eq("id", id)
-    .in("status", ["active", "sold"])
-    .single()
-
-  if (!data) {
+  if (!listing) {
     return (
       <div className="container">
         <div className="empty">
@@ -43,27 +38,24 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
     )
   }
 
-  const listing = data as Listing
   const isSold = listing.status === 'sold'
   const sellerMap = await getSellers([listing.seller_id])
   const seller = sellerMap.get(listing.seller_id)
   const images = listing.images || []
 
-  // 目前用戶身份 + 評價状態
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
   const isSeller = !!user && user.id === listing.seller_id
   const isBuyer = !!user && !!listing.buyer_id && user.id === listing.buyer_id
 
-  const { data: reviewRows } = await supabase
-    .from("reviews")
-    .select("id, reviewer_id, reviewee_id, rating, comment, direction, created_at")
-    .eq("listing_id", id)
-    .order("created_at", { ascending: false })
-  const reviews: Review[] = reviewRows || []
+  const reviewRows = await query<Review & Record<string, unknown>>(
+    `SELECT id, reviewer_id, reviewee_id, rating, comment, direction, created_at
+     FROM reviews WHERE listing_id = ? ORDER BY created_at DESC`,
+    [id]
+  )
+  const reviews: Review[] = reviewRows
   const reviewerMap = await getSellers([...new Set(reviews.map((r) => r.reviewer_id))])
   const alreadyReviewed = !!user && reviews.some((r) => r.reviewer_id === user.id)
 
-  // 买家可評卖家；卖家可評买家（需已綁定）
   const canReviewAsBuyer = isBuyer && !alreadyReviewed
   const canReviewAsSeller = isSeller && isSold && !!listing.buyer_id && !alreadyReviewed
 
@@ -119,7 +111,6 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
 
           {!isSold && <ReportButton listingId={listing.id} />}
 
-          {/* 評價區 */}
           <div className="reviews-section">
             <h3 className="reviews-title">交易評價 {reviews.length > 0 && <span>({reviews.length})</span>}</h3>
             {reviews.length === 0 ? (

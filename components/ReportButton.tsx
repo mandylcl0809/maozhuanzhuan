@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { reportListing } from '@/app/actions/profile'
 
 const REASONS = [
   { value: 'live_animal', label: '涉及活體買賣' },
@@ -19,18 +19,13 @@ export default function ReportButton({ listingId }: { listingId: string }) {
     e.preventDefault()
     setBusy(true)
     const form = new FormData(e.currentTarget)
-    const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) { alert('請先登入先可以舉報'); setBusy(false); return }
-
-    const { error } = await supabase.from('reports').insert({
-      reporter_id: user.id,
-      listing_id: listingId,
+    const res = await reportListing({
+      listingId,
       reason: String(form.get('reason')),
-      detail: String(form.get('detail') || '') || null,
+      detail: String(form.get('detail') || ''),
     })
     setBusy(false)
-    if (error) { alert('舉報失敗：' + error.message); return }
+    if (!res.ok) { alert(res.error || '舉報失敗'); return }
     setDone(true)
     setOpen(false)
   }

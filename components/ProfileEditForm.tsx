@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 import { updateProfile } from '@/app/actions/profile'
 import { DISTRICTS } from '@/lib/types'
 import AvatarCropper from './AvatarCropper'
@@ -38,14 +37,12 @@ export default function ProfileEditForm({ initial }: {
     setUploading(true)
     setMsg(null)
     try {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) throw new Error('請先登入')
-      const path = `${user.id}/avatar-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.jpg`
-      const { error } = await supabase.storage.from('listing-images').upload(path, cropped, { upsert: false })
-      if (error) throw error
-      const { data } = supabase.storage.from('listing-images').getPublicUrl(path)
-      setAvatarUrl(data.publicUrl)
+      const body = new FormData()
+      body.append('file', cropped)
+      const res = await fetch('/api/upload', { method: 'POST', body })
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.error || '上傳失敗')
+      setAvatarUrl(json.url)
     } catch (err: any) {
       setMsg({ ok: false, text: err?.message || '頭像上傳失敗' })
     } finally {

@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 import { createListing } from '@/app/actions/create-listing'
 import { matchedWords } from '@/lib/moderation'
 import { DISTRICTS } from '@/lib/types'
@@ -65,35 +64,28 @@ export default function PostListingForm({ signedIn, defaultWhatsapp, defaultWech
     setBusy(true)
     setMsg(null)
 
-    const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      setMsg({ ok: false, text: '請先登入' })
-      setBusy(false)
-      return
-    }
-
-    // 上傳圖片到 Storage（Frontend client 帶 session，過到 RLS）
+    // 上傳圖片到本機 /uploads（經 /api/upload）
     const uploadedPaths: string[] = []
     const urls: string[] = []
     try {
       for (const file of files) {
-        const safe = file.name.replace(/[^\w.\-]/g, '_')
-        const path = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safe}`
-        const { error } = await supabase.storage
-          .from('listing-images')
-          .upload(path, file, { upsert: false })
-        if (error) throw error
-        uploadedPaths.push(path)
-        const { data } = supabase.storage.from('listing-images').getPublicUrl(path)
-        urls.push(data.publicUrl)
+        const body = new FormData()
+        body.append('file', file)
+        const upRes = await fetch('/api/upload', { method: 'POST', body })
+        const json = await upRes.json()
+        if (!upRes.ok) throw new Error(json.error || '圖片上傳失敗')
+        urls.push(json.url)
+        uploadedPaths.push(json.path)
       }
 
       const res = await createListing({ ...payload, images: urls })
 
       if (!res.ok) {
         // 失敗：清掉已上傳嘅 orphan 圖片
-        if (uploadedPaths.length) await supabase.storage.from('listing-images').remove(uploadedPaths)
+        if (uploadedPaths.length) await fetch('/api/upload', {
+          method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ paths: uploadedPaths }),
+        })
         setMsg({ ok: false, text: res.error || '刊登失敗' })
         setBusy(false)
         return
@@ -108,7 +100,10 @@ export default function PostListingForm({ signedIn, defaultWhatsapp, defaultWech
       setTitle(''); setDesc(''); setFiles([]); setPreviews([])
       setTimeout(() => router.push('/'), 3500)
     } catch (err: any) {
-      if (uploadedPaths.length) await supabase.storage.from('listing-images').remove(uploadedPaths)
+      if (uploadedPaths.length) await fetch('/api/upload', {
+        method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paths: uploadedPaths }),
+      })
       setMsg({ ok: false, text: err?.message || '發生錯誤' })
       setBusy(false)
     }

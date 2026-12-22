@@ -1,7 +1,8 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { createClient } from '@/lib/supabase/server'
+import { execute, newId } from '@/lib/db'
+import { getCurrentUser } from '@/lib/auth'
 import { needsReview } from '@/lib/moderation'
 import type { PetType, Condition, Category } from '@/lib/types'
 
@@ -27,9 +28,7 @@ export type CreateResult = {
 }
 
 export async function createListing(input: ListingInput): Promise<CreateResult> {
-  const supabase = await createClient()
-
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
   if (!user) return { ok: false, error: '請先登入' }
 
   const title = (input.title || '').trim()
@@ -53,33 +52,33 @@ export async function createListing(input: ListingInput): Promise<CreateResult> 
     return { ok: false, error: '分類不正確' }
 
   const pending = needsReview(title, input.description || '')
+  const status = pending ? 'pending' : 'active'
+  const id = newId()
 
-  const { data, error } = await supabase
-    .from('listings')
-    .insert({
-      seller_id: user.id,
-      title,
-      description: (input.description || '').trim() || null,
-      price: input.price,
-      pet_type: input.pet_type,
-      category: input.category,
-      condition: input.condition,
-      district: input.district,
-      images: input.images || [],
-      whatsapp: phone || null,
-      wechat_id: wechat || null,
-      status: pending ? 'pending' : 'active'
-    })
-    .select('id, status')
-    .single()
-
-  if (error) return { ok: false, error: error.message }
+  try {
+    await execute(
+      `INSERT INTO listings
+        (id, seller_id, title, description, price, pet_type, category, condition,
+         district, images, whatsapp, wechat_id, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id, user.id, title,
+        (input.description || '').trim() || null,
+        input.price, input.pet_type, input.category, input.condition,
+        input.district, JSON.stringify(input.images || []),
+        phone || null, wechat || null, status,
+      ]
+    )
+  } catch (err) {
+    console.error('[createListing] 失敗:', err)
+    return { ok: false, error: '刊登失敗，請稍後再試' }
+  }
 
   revalidatePath('/')
   return {
     ok: true,
-    id: data.id,
-    status: data.status,
-    message: pending ? '已提交，待管理員審核後上架' : '刊登成功'
+    id,
+    status,
+    message: pending ? '已提交，待管理員審核後上架' : '刊登成功',
   }
 }

@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
+import { signOut } from '@/app/actions/auth'
 import AvatarImage from './AvatarImage'
 
 export default function AuthButton({ email, userId, avatarUrl }: {
@@ -12,11 +12,9 @@ export default function AuthButton({ email, userId, avatarUrl }: {
 }) {
   const [busy, setBusy] = useState(false)
 
-  async function signOut() {
+  async function doSignOut() {
     setBusy(true)
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    location.reload()
+    await signOut()
   }
 
   if (!email) {
@@ -38,7 +36,7 @@ export default function AuthButton({ email, userId, avatarUrl }: {
           <span className="avatar">{initial}</span>
         </Link>
       )}
-      <button className="btn btn-outline" onClick={signOut} disabled={busy} style={{ padding: '8px 13px' }}>
+      <button className="btn btn-outline" onClick={doSignOut} disabled={busy} style={{ padding: '8px 13px' }}>
         登出
       </button>
     </div>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { updatePassword } from '@/app/actions/auth'
 
 export default function SetPasswordForm() {
   const [password, setPassword] = useState('')
@@ -24,12 +24,11 @@ export default function SetPasswordForm() {
       return
     }
     setBusy(true)
-    const supabase = createClient()
-    const { error } = await supabase.auth.updateUser({ password })
+    const res = await updatePassword(password)
     setBusy(false)
-    if (error) {
+    if (!res.ok) {
       setKind('err')
-      setMsg('設定失敗：' + error.message)
+      setMsg('設定失敗：' + (res.error || '請稍後再試'))
       return
     }
     setKind('ok')
@@ -42,7 +41,7 @@ export default function SetPasswordForm() {
     <div className="set-password-card">
       <h3>設定／更改密碼</h3>
       <p style={{ color: 'var(--muted)', fontSize: 13, marginTop: 0 }}>
-        如果你之前係用電郵連結註冊／登入，帳號可能未設密碼。喺呢度設一個，日後就可以直接用電郵 + 密碼登入，唔使等電郵。
+        喺呢度可以更改你的登入密碼。更改後下次登入要用新密碼。
       </p>
       <form onSubmit={submit}>
         <div className="field">

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { createClient, getSellers } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth";
+import { getSellers, query } from "@/lib/db";
 import { fmtDate } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -13,9 +14,14 @@ type Notice = {
   date: string;
 };
 
+type ReviewRow = {
+  id: string; listing_id: string; reviewer_id: string; rating: number;
+  comment: string | null; direction: string; created_at: string;
+}
+type ListingLite = { id: string; title: string; updated_at: string }
+
 export default async function Notifications() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   if (!user) {
     return (
@@ -32,20 +38,20 @@ export default async function Notifications() {
   const notices: Notice[] = [];
 
   // 1. 收到的評價
-  const { data: reviews } = await supabase
-    .from("reviews")
-    .select("id, listing_id, reviewer_id, rating, comment, direction, created_at")
-    .eq("reviewee_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(30);
+  const reviews = await query<ReviewRow & Record<string, unknown>>(
+    `SELECT id, listing_id, reviewer_id, rating, comment, direction, created_at
+     FROM reviews WHERE reviewee_id = ? ORDER BY created_at DESC LIMIT 30`,
+    [user.id]
+  );
 
-  if (reviews?.length) {
+  if (reviews.length) {
     const people = await getSellers([...new Set(reviews.map((r) => r.reviewer_id))]);
-    const { data: ls } = await supabase
-      .from("listings")
-      .select("id, title")
-      .in("id", [...new Set(reviews.map((r) => r.listing_id))]);
-    const titleMap = new Map((ls || []).map((l) => [l.id, l.title]));
+    const ids = [...new Set(reviews.map((r) => r.listing_id))];
+    const ph = ids.map(() => '?').join(',');
+    const ls = await query<{ id: string; title: string } & Record<string, unknown>>(
+      `SELECT id, title FROM listings WHERE id IN (${ph})`, ids
+    );
+    const titleMap = new Map(ls.map((l) => [l.id, l.title]));
 
     for (const r of reviews) {
       const name = people.get(r.reviewer_id)?.display_name || "平台用戶";
@@ -63,40 +69,32 @@ export default async function Notifications() {
   }
 
   // 2. 我買到的物品（我是买家）
-  const { data: bought } = await supabase
-    .from("listings")
-    .select("id, title, updated_at")
-    .eq("buyer_id", user.id)
-    .eq("status", "sold")
-    .order("updated_at", { ascending: false })
-    .limit(30);
-  for (const l of bought || []) {
+  const bought = await query<ListingLite & Record<string, unknown>>(
+    `SELECT id, title, updated_at FROM listings
+     WHERE buyer_id = ? AND status = 'sold' ORDER BY updated_at DESC LIMIT 30`,
+    [user.id]
+  );
+  for (const l of bought) {
     notices.push({
-      id: `buy-${l.id}`,
-      icon: "🛍️",
+      id: `buy-${l.id}`, icon: "🛍️",
       title: `你買到了「${l.title}」`,
       detail: "交易已成立 · 記得互相評價",
-      href: `/listings/${l.id}`,
-      date: l.updated_at,
+      href: `/listings/${l.id}`, date: l.updated_at,
     });
   }
 
   // 3. 我賣出的物品（我是卖家）
-  const { data: soldListings } = await supabase
-    .from("listings")
-    .select("id, title, updated_at")
-    .eq("seller_id", user.id)
-    .eq("status", "sold")
-    .order("updated_at", { ascending: false })
-    .limit(30);
-  for (const l of soldListings || []) {
+  const soldListings = await query<ListingLite & Record<string, unknown>>(
+    `SELECT id, title, updated_at FROM listings
+     WHERE seller_id = ? AND status = 'sold' ORDER BY updated_at DESC LIMIT 30`,
+    [user.id]
+  );
+  for (const l of soldListings) {
     notices.push({
-      id: `sold-${l.id}`,
-      icon: "✅",
+      id: `sold-${l.id}`, icon: "✅",
       title: `你的「${l.title}」已成交`,
       detail: "物品已標記為已出售 · 已從列表移除",
-      href: `/listings/${l.id}`,
-      date: l.updated_at,
+      href: `/listings/${l.id}`, date: l.updated_at,
     });
   }
 
