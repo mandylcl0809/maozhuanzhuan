@@ -1,0 +1,58 @@
+# ============================================================
+# 使用 NAS 上「已安裝的 MySQL / MariaDB」版本
+# ------------------------------------------------------------
+# 適用：你在 Synology 套件中心裝了 MariaDB，或 NAS 上已有 MySQL
+#       （不想再跑 docker-compose.yml 裡那個 db 容器）
+#
+# 用法：
+#   docker compose -f docker-compose.external-db.yml up -d --build
+#
+# 與預設 docker-compose.yml 的差異：
+#   1. 沒有 db 服務（不佔用額外資源）
+#   2. app 用 network_mode: host，容器與 NAS 共用網路
+#      → 容器裡的 127.0.0.1 就是 NAS 本機，才能連到只綁本機的 MariaDB
+#   3. 網站一樣監聽 3000，DSM 反向代理照舊指向 127.0.0.1:3000
+#
+# 首次使用請先建立資料庫與帳號（見 db/init-external.sql 或部署指南）
+# ============================================================
+
+services:
+  app:
+    build:
+      context: .
+    image: maozhuanzhuan:latest
+    container_name: maozhuanzhuan
+    restart: unless-stopped
+
+    # 關鍵：與 NAS 共用網路，才能連到本機 MariaDB
+    network_mode: host
+
+    environment:
+      - NODE_ENV=production
+      - TZ=Asia/Hong_Kong
+      # Synology MariaDB 預設 127.0.0.1:3307；一般 MySQL 是 3306
+      - DB_HOST=${DB_HOST:-127.0.0.1}
+      - DB_PORT=${DB_PORT:-3307}
+      - DB_NAME=${DB_NAME:-maozhuanzhuan}
+      - DB_USER=${DB_USER:-maozhuanzhuan}
+      - DB_PASSWORD=${DB_PASSWORD:-mzz_pw_change_me}
+      - SESSION_SECRET=${SESSION_SECRET:-change-this-to-a-long-random-string-32chars}
+      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-}
+      - UPLOAD_DIR=/app/public/uploads
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-25}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-}
+
+    volumes:
+      # 圖片持久化：容器 /app/public/uploads 對應 NAS 上的 ./uploads
+      - ./uploads:/app/public/uploads
+
+    # host 網路下不設 ports；網站直接監聽 NAS 的 3000
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s

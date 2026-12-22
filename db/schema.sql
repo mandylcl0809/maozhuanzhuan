@@ -1,6 +1,14 @@
--- 毛轉轉 — MySQL 8 資料庫結構
--- 由 Container Manager 的 MySQL 容器首次啟動時自動執行（掛載到 /docker-entrypoint-initdb.d）
+-- 毛轉轉 — 資料庫結構（相容 MySQL 8 / MariaDB 10.x）
+-- ------------------------------------------------------------
+-- 兩種用法：
+--   A. 預設 docker-compose.yml：由 MySQL 容器首次啟動時自動執行
+--      （掛載到 /docker-entrypoint-initdb.d）
+--   B. 已有 MySQL/MariaDB：手動執行
+--      mysql -u root maozhuanzhuan < db/schema.sql
+--
 -- 字元集用 utf8mb4，支援繁體中文同 emoji
+-- 索引不用 DESC，相容舊版 MariaDB（Synology 套件可能不是最新版）
+-- 全部用 IF NOT EXISTS，重複執行安全
 
 CREATE DATABASE IF NOT EXISTS maozhuanzhuan
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -44,7 +52,7 @@ CREATE TABLE IF NOT EXISTS listings (
   view_count  INT NOT NULL DEFAULT 0,
   created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   updated_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-  INDEX idx_listings_status_created (status, created_at DESC),
+  INDEX idx_listings_status_created (status, created_at),
   INDEX idx_listings_seller (seller_id, status),
   INDEX idx_listings_buyer (buyer_id, status),
   INDEX idx_listings_title (title),
@@ -63,7 +71,7 @@ CREATE TABLE IF NOT EXISTS reviews (
   direction    ENUM('buyer_to_seller','seller_to_buyer') NOT NULL,
   created_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   UNIQUE KEY uk_review_once (listing_id, reviewer_id, direction),
-  INDEX idx_reviews_reviewee (reviewee_id, created_at DESC),
+  INDEX idx_reviews_reviewee (reviewee_id, created_at),
   INDEX idx_reviews_listing (listing_id),
   CONSTRAINT fk_reviews_listing  FOREIGN KEY (listing_id)  REFERENCES listings(id) ON DELETE CASCADE,
   CONSTRAINT fk_reviews_reviewer FOREIGN KEY (reviewer_id) REFERENCES profiles(id) ON DELETE CASCADE,
